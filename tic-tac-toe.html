@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="or">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Tic-Tac-Toe — ଟିକ୍-ଟାକ୍-ଟୋ</title>
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      :root {
+        --bg: #f4f6f8;
+        --panel: #ffffff;
+        --ink: #1c2733;
+        --muted: #5a6a78;
+        --line: #c9d4dd;
+        --x-color: #0b6e8c;
+        --o-color: #c2410c;
+        --win-bg: #d9f2e2;
+        --win-line: #1e9e57;
+        --btn-bg: #0b6e8c;
+        --btn-ink: #ffffff;
+        --seg-bg: #e3ebf1;
+        --seg-on-bg: #1c2733;
+        --seg-on-ink: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141a20;
+          --panel: #1f2831;
+          --ink: #eef4f8;
+          --muted: #a7b8c4;
+          --line: #3a4a57;
+          --x-color: #4cc3e6;
+          --o-color: #ff9a5c;
+          --win-bg: #173d28;
+          --win-line: #3fce7f;
+          --btn-bg: #0e7ea3;
+          --seg-bg: #2a3641;
+          --seg-on-bg: #eef4f8;
+          --seg-on-ink: #141a20;
+        }
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .page {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 10px 14px 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .backlink {
+        align-self: flex-start;
+        display: inline-block;
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--x-color);
+        text-decoration: none;
+        padding: 12px 16px 12px 4px;
+        min-height: 52px;
+      }
+      h1 {
+        margin: 2px 0 0;
+        font-size: 34px;
+        line-height: 1.15;
+        text-align: center;
+      }
+      h1 .en { display: block; font-size: 19px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+      .status {
+        margin: 10px 0 12px;
+        min-height: 40px;
+        font-size: 27px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .status .mark-x { color: var(--x-color); }
+      .status .mark-o { color: var(--o-color); }
+
+      .board-wrap {
+        position: relative;
+        width: 94vw;
+        max-width: 520px;
+        width: min(94vw, 50vh, 520px);
+      }
+      .board-wrap::before { content: ""; display: block; padding-top: 100%; }
+      .board {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-rows: 1fr 1fr 1fr;
+        gap: 10px;
+      }
+      .cell {
+        border: 3px solid var(--line);
+        border-radius: 18px;
+        background: var(--panel);
+        font-family: inherit;
+        font-size: 76px;
+        font-size: min(17vw, 9.5vh, 96px);
+        font-weight: 800;
+        line-height: 1;
+        padding: 0;
+        cursor: pointer;
+        color: var(--ink);
+      }
+      .cell.x { color: var(--x-color); }
+      .cell.o { color: var(--o-color); }
+      .cell.win { background: var(--win-bg); border-color: var(--win-line); }
+      .cell:disabled { cursor: default; opacity: 1; }
+      .win-line-svg {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        pointer-events: none;
+        display: none;
+      }
+      .win-line-svg.show { display: block; }
+      .win-line-svg line {
+        stroke: var(--win-line);
+        stroke-width: 9;
+        stroke-linecap: round;
+        opacity: 0.85;
+      }
+
+      .controls { width: 100%; max-width: 520px; margin-top: 16px; }
+      .row-label {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--muted);
+        margin: 12px 0 6px;
+        text-align: center;
+      }
+      .seg { display: flex; gap: 8px; }
+      .seg button {
+        flex: 1;
+        min-height: 58px;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        background: var(--seg-bg);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 21px;
+        font-weight: 700;
+        padding: 8px 4px;
+        cursor: pointer;
+      }
+      .seg button .en { display: block; font-size: 14px; font-weight: 600; color: var(--muted); }
+      .seg button.on { background: var(--seg-on-bg); color: var(--seg-on-ink); border-color: var(--seg-on-bg); }
+      .seg button.on .en { color: inherit; opacity: 0.75; }
+      .seg button.mark-btn { font-size: 30px; font-weight: 800; }
+      .seg button.mark-btn .en { font-size: 14px; }
+      #chooseX { color: var(--x-color); }
+      #chooseO { color: var(--o-color); }
+      .seg button.mark-btn.on { color: var(--seg-on-ink); }
+      #chooseX.on, #chooseO.on { color: var(--seg-on-ink); }
+
+      .new-game {
+        width: 100%;
+        min-height: 68px;
+        margin-top: 18px;
+        border: none;
+        border-radius: 16px;
+        background: var(--btn-bg);
+        color: var(--btn-ink);
+        font-family: inherit;
+        font-size: 27px;
+        font-weight: 800;
+        cursor: pointer;
+        padding: 12px;
+      }
+      .new-game .en { font-size: 18px; font-weight: 600; opacity: 0.85; }
+
+      .score {
+        width: 100%;
+        max-width: 520px;
+        margin-top: 18px;
+        display: flex;
+        gap: 8px;
+      }
+      .score .box {
+        flex: 1;
+        background: var(--panel);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        text-align: center;
+        padding: 8px 4px 10px;
+      }
+      .score .who { font-size: 19px; font-weight: 700; color: var(--muted); }
+      .score .who .en { font-size: 14px; }
+      .score .num { font-size: 40px; font-weight: 800; line-height: 1.1; }
+      .reset-score {
+        margin-top: 10px;
+        min-height: 48px;
+        border: none;
+        background: none;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 17px;
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+        padding: 10px 16px;
+      }
+      /* Short screens (phone portrait): compact so it all fits, no scrolling. */
+      @media (max-height: 900px) and (orientation: portrait) {
+        .page { padding-top: 4px; }
+        .backlink { font-size: 19px; min-height: 44px; padding: 10px 14px 8px 4px; }
+        h1 { font-size: 27px; }
+        h1 .en { display: inline; font-size: 18px; margin-left: 8px; }
+        .status { font-size: 22px; min-height: 32px; margin: 6px 0 8px; }
+        .board-wrap { width: min(94vw, 39vh, 520px); }
+        .controls { margin-top: 10px; }
+        .row-label { font-size: 16px; margin: 8px 0 4px; }
+        .seg button { min-height: 50px; font-size: 18px; }
+        .seg button.mark-btn { font-size: 25px; }
+        .new-game { min-height: 56px; font-size: 23px; margin-top: 12px; }
+        .score { margin-top: 12px; }
+        .score .num { font-size: 30px; }
+        .score .who { font-size: 16px; }
+        .reset-score { min-height: 42px; margin-top: 4px; }
+      }
+      /* iPad landscape: board on the left, controls on the right — one screen. */
+      @media (orientation: landscape) and (min-width: 700px) {
+        .page {
+          max-width: 1060px;
+          display: grid;
+          grid-template-columns: auto 1fr;
+          grid-template-areas:
+            "back back"
+            "title title"
+            "board status"
+            "board controls"
+            "board score"
+            "board reset";
+          column-gap: 28px;
+          align-items: start;
+        }
+        .backlink { grid-area: back; }
+        .page > h1 { grid-area: title; }
+        .status { grid-area: status; margin-top: 4px; }
+        .board-wrap { grid-area: board; width: min(60vh, 520px); }
+        .controls { grid-area: controls; margin-top: 0; }
+        .score { grid-area: score; }
+        .reset-score { grid-area: reset; justify-self: center; }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .cell.pop { animation: pop 0.18s ease-out; }
+        @keyframes pop { from { transform: scale(0.6); } to { transform: scale(1); } }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <a class="backlink" href="index.htm">‹ ମୁଖ୍ୟ ପୃଷ୍ଠା / Main page</a>
+
+      <h1>ଟିକ୍-ଟାକ୍-ଟୋ<span class="en">Tic-Tac-Toe</span></h1>
+
+      <div class="status" id="status" aria-live="polite"></div>
+
+      <div class="board-wrap">
+        <div class="board" id="board"></div>
+        <svg class="win-line-svg" id="winSvg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+          <line id="winLine" x1="0" y1="0" x2="0" y2="0"></line>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <div class="row-label">କେତେ କଠିନ? / How hard?</div>
+        <div class="seg" id="difficultySeg">
+          <button type="button" data-diff="easy">ସହଜ<span class="en">Easy</span></button>
+          <button type="button" data-diff="medium">ମଧ୍ୟମ<span class="en">Medium</span></button>
+          <button type="button" data-diff="hard">କଠିନ<span class="en">Hard</span></button>
+        </div>
+
+        <div class="row-label">ଆପଣ କେଉଁଟା? / You play</div>
+        <div class="seg" id="markSeg">
+          <button type="button" class="mark-btn" id="chooseX" data-mark="X">X<span class="en">ପ୍ରଥମେ ଖେଳିବେ · first</span></button>
+          <button type="button" class="mark-btn" id="chooseO" data-mark="O">O<span class="en">iPad ପ୍ରଥମେ · iPad first</span></button>
+        </div>
+
+        <button type="button" class="new-game" id="newGame">ନୂଆ ଖେଳ <span class="en">/ New game</span></button>
+      </div>
+
+      <div class="score" aria-label="Score">
+        <div class="box"><div class="who">ଆପଣ <span class="en">You</span></div><div class="num" id="scoreYou">0</div></div>
+        <div class="box"><div class="who">iPad</div><div class="num" id="scoreIpad">0</div></div>
+        <div class="box"><div class="who">ଡ୍ର <span class="en">Draws</span></div><div class="num" id="scoreDraws">0</div></div>
+      </div>
+      <button type="button" class="reset-score" id="resetScore">ସ୍କୋର ସଫା କରନ୍ତୁ / Clear score</button>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var LINES = [
+          [0, 1, 2], [3, 4, 5], [6, 7, 8],
+          [0, 3, 6], [1, 4, 7], [2, 5, 8],
+          [0, 4, 8], [2, 4, 6]
+        ];
+        var CENTERS = [
+          [50, 50], [150, 50], [250, 50],
+          [50, 150], [150, 150], [250, 150],
+          [50, 250], [150, 250], [250, 250]
+        ];
+
+        var boardEl = document.getElementById("board");
+        var statusEl = document.getElementById("status");
+        var winSvg = document.getElementById("winSvg");
+        var winLine = document.getElementById("winLine");
+        var cells = [];
+
+        var state = {
+          board: ["", "", "", "", "", "", "", "", ""],
+          playerMark: "X",
+          difficulty: "easy",
+          over: false,
+          thinking: false,
+          generation: 0,
+          score: { you: 0, ipad: 0, draws: 0 }
+        };
+
+        function loadSaved() {
+          try {
+            var raw = window.localStorage.getItem("tictactoe-madam-v1");
+            if (!raw) return;
+            var saved = JSON.parse(raw);
+            if (saved.score) {
+              state.score.you = saved.score.you | 0;
+              state.score.ipad = saved.score.ipad | 0;
+              state.score.draws = saved.score.draws | 0;
+            }
+            if (saved.difficulty === "easy" || saved.difficulty === "medium" || saved.difficulty === "hard") {
+              state.difficulty = saved.difficulty;
+            }
+            if (saved.playerMark === "X" || saved.playerMark === "O") {
+              state.playerMark = saved.playerMark;
+            }
+          } catch (e) { /* private mode etc. — play without memory */ }
+        }
+        function save() {
+          try {
+            window.localStorage.setItem("tictactoe-madam-v1", JSON.stringify({
+              score: state.score,
+              difficulty: state.difficulty,
+              playerMark: state.playerMark
+            }));
+          } catch (e) { /* ignore */ }
+        }
+
+        function ipadMark() { return state.playerMark === "X" ? "O" : "X"; }
+
+        function winnerOf(b) {
+          for (var i = 0; i < LINES.length; i++) {
+            var l = LINES[i];
+            if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) {
+              return { mark: b[l[0]], line: l };
+            }
+          }
+          return null;
+        }
+        function emptyCells(b) {
+          var out = [];
+          for (var i = 0; i < 9; i++) if (!b[i]) out.push(i);
+          return out;
+        }
+        function pickRandom(list) {
+          return list[Math.floor(Math.random() * list.length)];
+        }
+
+        // Perfect play (minimax) from the iPad's point of view.
+        function minimax(b, turn, depth) {
+          var w = winnerOf(b);
+          if (w) return w.mark === ipadMark() ? 10 - depth : depth - 10;
+          var empties = emptyCells(b);
+          if (!empties.length) return 0;
+          var i, score;
+          if (turn === ipadMark()) {
+            var best = -Infinity;
+            for (i = 0; i < empties.length; i++) {
+              b[empties[i]] = turn;
+              score = minimax(b, state.playerMark, depth + 1);
+              b[empties[i]] = "";
+              if (score > best) best = score;
+            }
+            return best;
+          }
+          var worst = Infinity;
+          for (i = 0; i < empties.length; i++) {
+            b[empties[i]] = turn;
+            score = minimax(b, ipadMark(), depth + 1);
+            b[empties[i]] = "";
+            if (score < worst) worst = score;
+          }
+          return worst;
+        }
+        function bestMoves(b) {
+          var empties = emptyCells(b);
+          var bestScore = -Infinity;
+          var moves = [];
+          for (var i = 0; i < empties.length; i++) {
+            b[empties[i]] = ipadMark();
+            var score = minimax(b, state.playerMark, 0);
+            b[empties[i]] = "";
+            if (score > bestScore) { bestScore = score; moves = [empties[i]]; }
+            else if (score === bestScore) { moves.push(empties[i]); }
+          }
+          return moves;
+        }
+        // A move that wins right now for `mark`, or -1.
+        function winningMove(b, mark) {
+          var empties = emptyCells(b);
+          for (var i = 0; i < empties.length; i++) {
+            b[empties[i]] = mark;
+            var w = winnerOf(b);
+            b[empties[i]] = "";
+            if (w && w.mark === mark) return empties[i];
+          }
+          return -1;
+        }
+
+        function chooseIpadMove() {
+          var b = state.board;
+          var empties = emptyCells(b);
+          if (state.difficulty === "hard") {
+            return pickRandom(bestMoves(b));
+          }
+          if (state.difficulty === "medium") {
+            // Sensible but human: takes a win, blocks a win,
+            // likes centre and corners — but cannot see forks.
+            var win = winningMove(b, ipadMark());
+            if (win >= 0) return win;
+            var block = winningMove(b, state.playerMark);
+            if (block >= 0 && Math.random() < 0.9) return block;
+            var preferred = [];
+            var order = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+            for (var i = 0; i < order.length; i++) {
+              if (!b[order[i]]) preferred.push(order[i]);
+            }
+            // Mostly a good square, sometimes any square.
+            if (Math.random() < 0.7) return preferred[0];
+            return pickRandom(empties);
+          }
+          // Easy: mostly any square at all, now and then a good one.
+          if (Math.random() < 0.25) return pickRandom(bestMoves(b));
+          return pickRandom(empties);
+        }
+
+        function markSpan(mark) {
+          return '<span class="mark-' + mark.toLowerCase() + '">' + mark + "</span>";
+        }
+        function setStatus(html) { statusEl.innerHTML = html; }
+
+        function renderScore() {
+          document.getElementById("scoreYou").textContent = state.score.you;
+          document.getElementById("scoreIpad").textContent = state.score.ipad;
+          document.getElementById("scoreDraws").textContent = state.score.draws;
+        }
+        function renderSegs() {
+          var i, btns;
+          btns = document.querySelectorAll("#difficultySeg button");
+          for (i = 0; i < btns.length; i++) {
+            btns[i].className = btns[i].getAttribute("data-diff") === state.difficulty ? "on" : "";
+          }
+          btns = document.querySelectorAll("#markSeg button");
+          for (i = 0; i < btns.length; i++) {
+            var on = btns[i].getAttribute("data-mark") === state.playerMark;
+            btns[i].className = "mark-btn" + (on ? " on" : "");
+          }
+        }
+        function renderBoard(popIndex) {
+          for (var i = 0; i < 9; i++) {
+            var c = cells[i];
+            var v = state.board[i];
+            c.textContent = v;
+            c.className = "cell" + (v ? " " + v.toLowerCase() : "") +
+              (c.getAttribute("data-win") === "1" ? " win" : "") +
+              (i === popIndex ? " pop" : "");
+            c.disabled = state.over || state.thinking || !!v;
+            c.setAttribute("aria-label", "Square " + (i + 1) + (v ? ", " + v : ", empty"));
+          }
+        }
+
+        function finishIfOver() {
+          var w = winnerOf(state.board);
+          if (w) {
+            state.over = true;
+            for (var i = 0; i < 3; i++) cells[w.line[i]].setAttribute("data-win", "1");
+            var a = CENTERS[w.line[0]];
+            var b = CENTERS[w.line[2]];
+            // Stretch the line a little past the end squares.
+            var dx = b[0] - a[0], dy = b[1] - a[1];
+            var len = Math.sqrt(dx * dx + dy * dy) || 1;
+            var ext = 34;
+            winLine.setAttribute("x1", a[0] - (dx / len) * ext);
+            winLine.setAttribute("y1", a[1] - (dy / len) * ext);
+            winLine.setAttribute("x2", b[0] + (dx / len) * ext);
+            winLine.setAttribute("y2", b[1] + (dy / len) * ext);
+            winSvg.setAttribute("class", "win-line-svg show");
+            if (w.mark === state.playerMark) {
+              state.score.you++;
+              setStatus("★ ଆପଣ ଜିତିଲେ! You win! ★");
+            } else {
+              state.score.ipad++;
+              setStatus("iPad ଜିତିଲା — iPad wins. ଆଉ ଥରେ? Once more?");
+            }
+            save();
+            renderScore();
+            return true;
+          }
+          if (!emptyCells(state.board).length) {
+            state.over = true;
+            state.score.draws++;
+            setStatus("ଡ୍ର! Draw — କେହି ଜିତିଲେ ନାହିଁ");
+            save();
+            renderScore();
+            return true;
+          }
+          return false;
+        }
+
+        function ipadTurn() {
+          state.thinking = true;
+          setStatus("iPad ଭାବୁଛି… " + markSpan(ipadMark()));
+          renderBoard(-1);
+          var gen = state.generation;
+          window.setTimeout(function () {
+            if (gen !== state.generation) return; // a new game started meanwhile
+            var move = chooseIpadMove();
+            state.board[move] = ipadMark();
+            state.thinking = false;
+            if (!finishIfOver()) {
+              setStatus("ଆପଣଙ୍କ ପାଳି — Your turn " + markSpan(state.playerMark));
+            }
+            renderBoard(move);
+          }, 550);
+        }
+
+        function newGame() {
+          state.generation++;
+          state.board = ["", "", "", "", "", "", "", "", ""];
+          state.over = false;
+          state.thinking = false;
+          winSvg.setAttribute("class", "win-line-svg");
+          for (var i = 0; i < 9; i++) cells[i].removeAttribute("data-win");
+          renderSegs();
+          renderScore();
+          if (state.playerMark === "O") {
+            renderBoard(-1);
+            ipadTurn(); // X always starts, and X is the iPad
+          } else {
+            setStatus("ଆପଣଙ୍କ ପାଳି — Your turn " + markSpan(state.playerMark));
+            renderBoard(-1);
+          }
+        }
+
+        // Build the 9 squares.
+        for (var i = 0; i < 9; i++) {
+          (function (index) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cell";
+            btn.addEventListener("click", function () {
+              if (state.over || state.thinking || state.board[index]) return;
+              state.board[index] = state.playerMark;
+              if (finishIfOver()) {
+                renderBoard(index);
+                return;
+              }
+              renderBoard(index);
+              ipadTurn();
+            });
+            boardEl.appendChild(btn);
+            cells.push(btn);
+          })(i);
+        }
+
+        var diffBtns = document.querySelectorAll("#difficultySeg button");
+        for (var d = 0; d < diffBtns.length; d++) {
+          diffBtns[d].addEventListener("click", function () {
+            state.difficulty = this.getAttribute("data-diff");
+            save();
+            newGame();
+          });
+        }
+        var markBtns = document.querySelectorAll("#markSeg button");
+        for (var m = 0; m < markBtns.length; m++) {
+          markBtns[m].addEventListener("click", function () {
+            state.playerMark = this.getAttribute("data-mark");
+            save();
+            newGame();
+          });
+        }
+        document.getElementById("newGame").addEventListener("click", newGame);
+        document.getElementById("resetScore").addEventListener("click", function () {
+          state.score = { you: 0, ipad: 0, draws: 0 };
+          save();
+          renderScore();
+        });
+
+        loadSaved();
+        newGame();
+      })();
+    </script>
+  </body>
+</html>
