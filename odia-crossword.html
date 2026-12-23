@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="or">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ଓଡ଼ିଆ ଶବ୍ଦଖେଳ — Odia Crossword</title>
+<style>
+  :root{
+    --bg:#fffaf0; --panel:#ffffff; --ink:#22303a; --muted:#5b6b76;
+    --teal:#0f766e; --teal-dark:#0b5a54; --gold:#d97706; --gold-soft:#fef3c7;
+    --cell:#ffffff; --cell-border:#8fa3b0; --sel-word:#fef3c7; --sel-cell:#99f6e4;
+    --ok:#bbf7d0; --bad:#fecdd3; --hint:#bfdbfe; --chip:#ecfdf5;
+    --btn:#0f766e; --btn-ink:#ffffff; --btn2:#ffffff; --btn2-ink:#0b5a54;
+    --shadow:0 2px 10px rgba(34,48,58,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101820; --panel:#1a2632; --ink:#f2f6f8; --muted:#a9bcc7;
+      --teal:#2dd4bf; --teal-dark:#5eead4; --gold:#fbbf24; --gold-soft:#3a2f10;
+      --cell:#223140; --cell-border:#5b7285; --sel-word:#4a3a12; --sel-cell:#0f766e;
+      --ok:#14532d; --bad:#5b2130; --hint:#1e3a5f; --chip:#12332e;
+      --btn:#0f766e; --btn-ink:#ffffff; --btn2:#223140; --btn2-ink:#5eead4;
+      --shadow:0 2px 10px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Kohinoor Odia","Noto Sans Oriya","Oriya MN","Kalinga",-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg); color:var(--ink);
+    height:100vh; height:100dvh;
+    display:flex; flex-direction:column; overflow:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer;}
+  button:focus-visible, a:focus-visible{outline:4px solid var(--gold); outline-offset:2px;}
+
+  /* ---------- header ---------- */
+  header{
+    display:flex; align-items:center; padding:8px 12px 4px 12px;
+  }
+  .home{
+    display:inline-flex; align-items:center; min-height:52px; padding:6px 18px;
+    background:var(--btn); color:var(--btn-ink); text-decoration:none;
+    font-size:22px; font-weight:700; border-radius:14px; box-shadow:var(--shadow);
+    white-space:nowrap;
+  }
+  .titlebox{flex:1; text-align:center; min-width:0; padding:0 8px;}
+  h1{margin:0; font-size:32px; line-height:1.15; color:var(--teal-dark);}
+  .subtitle{font-size:17px; color:var(--muted); line-height:1.25;}
+  .scorebox{display:flex; flex-direction:column; align-items:flex-end;}
+  .chip{
+    background:var(--chip); border:2px solid var(--teal); color:var(--ink);
+    border-radius:999px; padding:3px 14px; font-size:19px; font-weight:700;
+    white-space:nowrap; margin-bottom:4px;
+  }
+  .chip:last-child{margin-bottom:0;}
+  .infobar{
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    padding:2px 12px 6px 12px; font-size:19px; color:var(--muted); text-align:center;
+  }
+  .infobar .dot{margin:0 10px;}
+  #todayBtn{
+    display:none; margin-left:14px; min-height:44px; padding:4px 16px;
+    font-size:19px; font-weight:700; border-radius:12px;
+    background:var(--btn2); color:var(--btn2-ink); border:2px solid var(--teal);
+  }
+
+  /* ---------- main layout ---------- */
+  main{flex:1; display:flex; min-height:0; padding:0 12px 10px 12px;}
+  .left{flex:1.2; display:flex; flex-direction:column; min-width:0; min-height:0;}
+  .cluebar{
+    background:var(--gold-soft); border:2px solid var(--gold); border-radius:14px;
+    padding:8px 16px; font-size:24px; font-weight:700; line-height:1.3;
+    text-align:center; min-height:56px; display:flex; align-items:center; justify-content:center;
+  }
+  .msg{
+    text-align:center; font-size:19px; color:var(--teal-dark);
+    min-height:30px; padding:4px 6px 0 6px; line-height:1.3;
+  }
+  .boardwrap{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:4px 0;}
+  .board{display:grid; grid-gap:5px;}
+  .cell{
+    position:relative; background:var(--cell); border:2.5px solid var(--cell-border);
+    border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:1em; font-weight:700; line-height:1; padding:0; color:var(--ink);
+    min-height:0; min-width:0;
+  }
+  .cell.inword{background:var(--sel-word);}
+  .cell.selected{background:var(--sel-cell); border-color:var(--teal); box-shadow:0 0 0 3px var(--teal) inset;}
+  .cell.ok{background:var(--ok);}
+  .cell.bad{background:var(--bad);}
+  .cell.hinted{background:var(--hint);}
+  .cell .num{
+    position:absolute; top:3px; left:6px; font-size:.44em; font-weight:800;
+    color:var(--gold); line-height:1;
+  }
+  .blank{background:transparent; border:none;}
+
+  .actions{display:flex; justify-content:center; flex-wrap:wrap; padding:2px 0 6px 0;}
+  .actions button{
+    min-height:56px; padding:6px 20px; margin:3px 5px; font-size:21px; font-weight:700;
+    border-radius:14px; border:2.5px solid var(--teal);
+    background:var(--btn2); color:var(--btn2-ink); box-shadow:var(--shadow);
+  }
+  .actions button.primary{background:var(--btn); color:var(--btn-ink);}
+  .actions button:active{transform:translateY(1px);}
+
+  .bank{
+    display:flex; flex-wrap:wrap; justify-content:center;
+    background:var(--panel); border:2px solid var(--cell-border);
+    border-radius:16px; padding:8px 6px; box-shadow:var(--shadow);
+  }
+  .bank button{
+    min-width:60px; height:60px; margin:4px; padding:2px 8px;
+    font-size:27px; font-weight:700; line-height:1;
+    background:var(--bg); color:var(--ink);
+    border:2.5px solid var(--teal); border-radius:14px;
+  }
+  .bank button:active{background:var(--sel-cell);}
+
+  /* ---------- clues ---------- */
+  .clues{
+    width:350px; margin-left:14px; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    background:var(--panel); border:2px solid var(--cell-border);
+    border-radius:16px; padding:10px 14px 14px 14px; box-shadow:var(--shadow);
+    min-height:0;
+  }
+  .clues h2{
+    margin:8px 0 6px 0; font-size:24px; color:var(--teal-dark);
+    border-bottom:2px solid var(--gold); padding-bottom:4px;
+  }
+  .clues h2:first-child{margin-top:0;}
+  .clue{
+    display:flex; align-items:flex-start; width:100%; text-align:left;
+    background:transparent; border:none; border-radius:12px;
+    padding:9px 10px; margin:2px 0; font-size:22px; line-height:1.35; color:var(--ink);
+    min-height:52px;
+  }
+  .clue .n{
+    flex:none; min-width:38px; height:38px; margin-right:10px;
+    background:var(--gold-soft); border:2px solid var(--gold); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:19px; font-weight:700; color:var(--ink);
+  }
+  .clue.active{background:var(--sel-word); box-shadow:0 0 0 2px var(--gold) inset;}
+  .clue.done{color:var(--muted);}
+  .clue.done .n{background:var(--ok); border-color:var(--teal);}
+  .clue .len{color:var(--muted); font-size:18px; white-space:nowrap;}
+
+  /* ---------- celebration ---------- */
+  .overlay{
+    display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+    background:rgba(20,30,38,.55); z-index:50;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .celebrate{
+    background:var(--panel); color:var(--ink); border-radius:24px;
+    border:4px solid var(--gold); box-shadow:var(--shadow);
+    padding:28px 30px; text-align:center; max-width:520px; width:100%;
+    position:relative; overflow:hidden;
+  }
+  .celebrate .big{font-size:44px; font-weight:800; color:var(--teal-dark); line-height:1.25; margin:0 0 8px 0;}
+  .celebrate .sub{font-size:24px; line-height:1.4; margin:0 0 20px 0;}
+  .celebrate button{
+    min-height:60px; padding:8px 26px; margin:4px 6px; font-size:23px; font-weight:700;
+    border-radius:14px; border:2.5px solid var(--teal);
+    background:var(--btn2); color:var(--btn2-ink);
+  }
+  .celebrate button.primary{background:var(--btn); color:var(--btn-ink);}
+  .confetti{position:absolute; top:-14px; width:12px; height:18px; border-radius:3px; opacity:.95;
+    animation:fall 2.6s ease-in forwards;}
+  @keyframes fall{
+    0%{transform:translateY(0) rotate(0deg);}
+    100%{transform:translateY(460px) rotate(560deg); opacity:.25;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .confetti{display:none;}
+    .actions button:active{transform:none;}
+  }
+
+  /* ---------- portrait: stack, clues scroll below ---------- */
+  @media (orientation: portrait){
+    main{flex-direction:column;}
+    .left{flex:none;}
+    .boardwrap{flex:none; height:min(96vw, 42vh); padding:2px 0;}
+    .clues{width:auto; margin-left:0; margin-top:10px; flex:1;}
+    h1{font-size:28px;}
+  }
+  /* ---------- small phones ---------- */
+  @media (max-width:560px){
+    header{padding:6px 8px 2px 8px;}
+    .home{min-height:46px; font-size:18px; padding:4px 12px;}
+    h1{font-size:23px;}
+    .subtitle{display:none;}
+    .chip{font-size:16px; padding:2px 10px;}
+    .infobar{font-size:16px; padding-bottom:4px;}
+    main{padding:0 8px 8px 8px;}
+    .cluebar{font-size:20px; min-height:50px; padding:6px 10px;}
+    .msg{font-size:17px; min-height:26px;}
+    .boardwrap{height:min(90vw, 30vh);}
+    .actions button{min-height:47px; font-size:17px; padding:3px 11px; margin:2px 3px;}
+    .bank{padding:5px 3px;}
+    .bank button{min-width:48px; height:49px; font-size:22px; margin:3px;}
+    .clue{font-size:20px;}
+    .celebrate .big{font-size:34px;}
+    .celebrate .sub{font-size:20px;}
+  }
+  /* ---------- short landscape (phone sideways) ---------- */
+  @media (orientation: landscape) and (max-height:520px){
+    h1{font-size:22px;}
+    .subtitle{display:none;}
+    .home{min-height:44px; font-size:18px;}
+    .chip{font-size:16px;}
+    .infobar{display:none;}
+    .cluebar{font-size:19px; min-height:44px; padding:4px 10px;}
+    .msg{min-height:24px; font-size:16px;}
+    .actions button{min-height:46px; font-size:18px; padding:3px 13px;}
+    .bank button{min-width:48px; height:48px; font-size:22px; margin:3px;}
+    .clues{width:300px;}
+    .clue{font-size:19px; padding:6px 8px; min-height:44px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="home" href="index.htm">&#8249; Main page</a>
+  <div class="titlebox">
+    <h1>ଓଡ଼ିଆ ଶବ୍ଦଖେଳ</h1>
+    <div class="subtitle">ପ୍ରତିଦିନ ନୂଆ ଖେଳ</div>
+  </div>
+  <div class="scorebox">
+    <div class="chip">ପଏଣ୍ଟ: <span id="scoreVal">୦</span></div>
+    <div class="chip">ସମ୍ପୂର୍ଣ୍ଣ: <span id="doneVal">୦</span></div>
+  </div>
+</header>
+
+<div class="infobar">
+  <span id="dateLabel"></span><span class="dot">•</span><span id="puzzleLabel"></span>
+  <button id="todayBtn" type="button">ଆଜିର ଖେଳ</button>
+</div>
+
+<main>
+  <section class="left">
+    <div class="cluebar" id="clueBar"></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="boardwrap" id="boardWrap">
+      <div class="board" id="board" role="grid" aria-label="ଶବ୍ଦଖେଳ ଘର"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="checkBtn">✓ ଯାଞ୍ଚ</button>
+      <button type="button" id="hintBtn">ସୂଚନା (−୫)</button>
+      <button type="button" id="eraseBtn">⌫ ମୁଛନ୍ତୁ</button>
+      <button type="button" id="nextBtn">ପରବର୍ତ୍ତୀ ଖେଳ ›</button>
+    </div>
+    <div class="bank" id="bank" aria-label="ଅକ୍ଷର"></div>
+  </section>
+
+  <aside class="clues" id="cluesPanel" aria-label="ସୂତ୍ର"></aside>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="celebrate" id="celebrateBox">
+    <p class="big">ବାହା! ସବୁ ଠିକ୍!</p>
+    <p class="sub" id="celebrateSub"></p>
+    <button type="button" class="primary" id="celebrateNext">ପରବର୍ତ୍ତୀ ଖେଳ ›</button>
+    <button type="button" id="celebrateClose">ବନ୍ଦ</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* Puzzles: {size, entries:[[row,col,"A"|"D",[akshara,...],"clue"], ...]}
+   Each cell holds ONE Odia akshara (grapheme cluster). */
+var PUZZLES = [{"size":5,"entries":[[2,1,"A",["କ","ମ","ଳା"],"କମଳା ରଙ୍ଗର ଫଳ"],[2,2,"D",["ମ","ୟୂ","ର"],"ପେଖମ ମେଲେ"],[0,1,"D",["ବ","ତ","କ"],"ପାଣିରେ ପହଁରେ"],[1,0,"A",["ଭା","ତ"],"ଚାଉଳରୁ ହୁଏ, ଖାଇବା"],[1,3,"D",["ଧ","ଳା"],"ଦୁଧ ରଙ୍ଗ"],[4,0,"A",["କୁ","କୁ","ର"],"ଭୁକେ, ଘର ରଖେ"]]},{"size":6,"entries":[[3,1,"A",["ମା","ଙ୍କ","ଡ଼"],"ଗଛରେ ଡେଇଁଥାଏ"],[3,1,"D",["ମା","ଆ"],"ଜନ୍ମ ଦିଅନ୍ତି"],[1,3,"D",["ପା","ହା","ଡ଼"],"ଉଚ୍ଚ, ଚଢ଼ିବାକୁ କଷ୍ଟ"],[2,3,"A",["ହା","ତୀ"],"ବଡ଼ କାନ, ଶୁଣ୍ଢ ଅଛି"],[1,2,"A",["ବା","ପା"],"ପିତା"],[0,2,"D",["ଜ","ବା"],"ଲାଲ ଫୁଲ, କାଳୀଙ୍କୁ ଦିଅନ୍ତି"],[0,0,"A",["କା","ଗ","ଜ"],"ଏଥିରେ ଲେଖନ୍ତି"]]},{"size":7,"entries":[[3,2,"A",["ପି","ଆ","ଜ"],"କାଟିଲେ ଆଖିରେ ପାଣି"],[3,2,"D",["ପି","ଠା"],"ପର୍ବରେ ହୁଏ"],[0,3,"D",["ହ","ଳ","ଦି","ଆ"],"ହଳଦୀ ରଙ୍ଗ"],[4,1,"A",["ମି","ଠା"],"ଚିନି ପରି ସ୍ୱାଦ"],[1,2,"A",["ରେ","ଳ"],"ଲାଇନରେ ଚାଲେ"],[0,3,"A",["ହ","ରି","ଣ"],"ଶିଙ୍ଗ ଥାଏ, ଦୌଡ଼େ"],[3,4,"D",["ଜ","ଙ୍ଗ","ଲ"],"ଗଛପତ୍ର, ବାଘ ରହେ"],[5,3,"A",["ଫୁ","ଲ"],"ବଗିଚାରେ ଫୁଟେ, ସୁଗନ୍ଧ ଦିଏ"]]},{"size":6,"entries":[[3,1,"A",["ସା","ଇ","କେ","ଲ"],"ପେଡାଲ ମାରି ଚାଲେ"],[3,3,"D",["କେ","ଶ"],"ମୁଣ୍ଡରେ ଥାଏ"],[2,4,"D",["ତେ","ଲ"],"ରୋଷେଇରେ ଲାଗେ"],[1,2,"D",["ବି","ଲେ","ଇ"],"ମ୍ୟାଉଁ କରେ"],[3,1,"D",["ସା","ପ"],"ଗୋଡ଼ ନାହିଁ, ବିଷ ଥାଏ"],[4,0,"A",["ଧୂ","ପ"],"ପୂଜାରେ ଜାଳନ୍ତି"],[1,1,"A",["ଚା","ବି"],"ତାଲା ଖୋଲେ"]]},{"size":5,"entries":[[1,1,"A",["ମ","ଇ","ଦା"],"ଏଥିରୁ ଲୁଚି ହୁଏ"],[0,2,"D",["ଭା","ଇ"],"ସହୋଦର"],[1,1,"D",["ମ","ନ"],"ଭାବେ"],[2,0,"A",["କା","ନ"],"ଶୁଣିବାକୁ"],[2,0,"D",["କା","ମ"],"କରିବାକୁ ଥାଏ"],[1,3,"D",["ଦା","ନ୍ତ"],"ଚୋବାଇବାକୁ"]]},{"size":7,"entries":[[2,1,"A",["ସ","ହ","ର"],"ଗାଁଠୁ ବଡ଼"],[1,3,"D",["ଝ","ର","କା"],"ବାୟୁ ଆସେ"],[3,3,"A",["କା","ମ"],"କରିବାକୁ ଥାଏ"],[1,1,"D",["ହ","ସ"],"ଖୁସିରେ କରନ୍ତି"],[1,0,"A",["ସିଂ","ହ"],"ଜଙ୍ଗଲର ରାଜା"],[3,4,"D",["ମ","ନ"],"ଭାବେ"],[4,4,"A",["ନ","ଦୀ"],"ବହି ଚାଲେ, ପାଣିର ଧାରା"],[4,5,"D",["ଦୀ","ପ"],"ସନ୍ଧ୍ୟାରେ ଜାଳନ୍ତି"]]},{"size":6,"entries":[[3,1,"A",["ପି","ଆ","ଜ"],"କାଟିଲେ ଆଖିରେ ପାଣି"],[1,3,"D",["କା","ଗ","ଜ"],"ଏଥିରେ ଲେଖନ୍ତି"],[2,3,"A",["ଗ","ଛ"],"ଛାଇ ଦିଏ, ଫଳ ଦିଏ"],[1,1,"A",["ଝ","ର","କା"],"ବାୟୁ ଆସେ"],[0,2,"D",["ଘ","ର"],"ରହିବା ଜାଗା"],[3,1,"D",["ପି","ଠା"],"ପର୍ବରେ ହୁଏ"],[4,0,"A",["ମି","ଠା"],"ଚିନି ପରି ସ୍ୱାଦ"]]},{"size":5,"entries":[[2,1,"A",["ମ","ୟୂ","ର"],"ପେଖମ ମେଲେ"],[0,3,"D",["ମ","ନ୍ଦି","ର"],"ପୂଜା କରନ୍ତି"],[2,1,"D",["ମ","ନ"],"ଭାବେ"],[3,0,"A",["କା","ନ"],"ଶୁଣିବାକୁ"],[0,2,"A",["କା","ମ"],"କରିବାକୁ ଥାଏ"],[3,0,"D",["କା","ନ୍ଥ"],"ଘରର ଦେୱାଲ"]]},{"size":7,"entries":[[4,2,"A",["କ","ପୂ","ର"],"ଆରତିରେ ଜଳେ"],[4,3,"D",["ପୂ","ଜା"],"ଠାକୁରଙ୍କୁ କରନ୍ତି"],[3,4,"D",["ଘ","ର"],"ରହିବା ଜାଗା"],[2,2,"D",["ବ","ତ","କ"],"ପାଣିରେ ପହଁରେ"],[2,2,"A",["ବ","ଟ"],"ବଡ଼ ଛାଇ ଗଛ"],[3,4,"A",["ଘ","ଣ୍ଟି"],"ମନ୍ଦିରରେ ବାଜେ"],[3,1,"A",["ଭା","ତ"],"ଚାଉଳରୁ ହୁଏ, ଖାଇବା"],[1,3,"D",["ଖ","ଟ"],"ଶୋଇବାକୁ"]]},{"size":6,"entries":[[3,1,"A",["ବି","ଲେ","ଇ"],"ମ୍ୟାଉଁ କରେ"],[3,1,"D",["ବି","ଛ","ଣା"],"ଖଟରେ ପକାନ୍ତି"],[2,3,"D",["ସା","ଇ","କେ","ଲ"],"ପେଡାଲ ମାରି ଚାଲେ"],[4,0,"A",["ମା","ଛ"],"ପାଣିରେ ପହଁରେ"],[2,3,"A",["ସା","ପ"],"ଗୋଡ଼ ନାହିଁ, ବିଷ ଥାଏ"],[5,3,"A",["ଲ","ଙ୍କା"],"ଝାଲ ଲାଗେ"],[0,4,"D",["ଗୋ","ଲା","ପ"],"କଣ୍ଟା ଫୁଲ, ଲାଲ"]]},{"size":5,"entries":[[2,1,"A",["କ","ମ","ଳ"],"ପୋଖରୀରେ ଫୁଟେ, ଲକ୍ଷ୍ମୀଙ୍କ ପ୍ରିୟ ଫୁଲ"],[0,1,"D",["ବ","ତ","କ"],"ପାଣିରେ ପହଁରେ"],[0,1,"A",["ବ","ତି"],"ଅନ୍ଧାରରେ ଜଳେ"],[2,2,"D",["ମ","ୟୂ","ର"],"ପେଖମ ମେଲେ"],[1,0,"A",["କ୍ଷେ","ତ"],"ଚାଷ ଜାଗା"],[1,3,"D",["ମୂ","ଳ"],"ଗଛର ତଳେ"]]},{"size":6,"entries":[[3,1,"A",["ସ","ହ","ର"],"ଗାଁଠୁ ବଡ଼"],[3,2,"D",["ହ","ଳ","ଦୀ"],"ହଳଦିଆ ରଙ୍ଗର ମସଲା"],[1,3,"D",["କ","ପୂ","ର"],"ଆରତିରେ ଜଳେ"],[1,3,"A",["କ","ବା","ଟ"],"ଖୋଲି ବନ୍ଦ ହୁଏ"],[1,1,"D",["ପ","ଣ","ସ"],"ବଡ଼ କଣ୍ଟା ଫଳ"],[2,0,"A",["ଲୁ","ଣ"],"ନ ପଡ଼ିଲେ ସ୍ୱାଦ ନାହିଁ"],[0,4,"D",["ଜ","ବା"],"ଲାଲ ଫୁଲ, କାଳୀଙ୍କୁ ଦିଅନ୍ତି"]]},{"size":7,"entries":[[2,2,"A",["ହ","ରି","ଣ"],"ଶିଙ୍ଗ ଥାଏ, ଦୌଡ଼େ"],[2,2,"D",["ହ","ଳ","ଦି","ଆ"],"ହଳଦୀ ରଙ୍ଗ"],[5,2,"A",["ଆ","ମ୍ବ"],"ଫଳର ରାଜା"],[3,0,"A",["ଚା","ଉ","ଳ"],"ଏଥିରୁ ଭାତ ହୁଏ"],[1,4,"D",["ପ","ଣ","ସ"],"ବଡ଼ କଣ୍ଟା ଫଳ"],[1,4,"A",["ପ","କ୍ଷୀ"],"ଆକାଶରେ ଉଡ଼େ"],[3,0,"D",["ଚା","ରି"],"ତିନି ପରେ"],[3,4,"A",["ସ","ହ","ର"],"ଗାଁଠୁ ବଡ଼"]]},{"size":5,"entries":[[1,0,"A",["ତ","ର","ଭୁ","ଜ"],"ଗ୍ରୀଷ୍ମରେ ଖାଆନ୍ତି, ଭିତର ଲାଲ"],[0,0,"D",["ଭା","ତ"],"ଚାଉଳରୁ ହୁଏ, ଖାଇବା"],[0,3,"D",["ଭ","ଜ","ନ"],"ଠାକୁରଙ୍କ ଗୀତ"],[2,3,"A",["ନ","ଦୀ"],"ବହି ଚାଲେ, ପାଣିର ଧାରା"],[1,1,"D",["ର","ସୁ","ଣ"],"ମସଲାରେ ପଡ଼େ"],[3,0,"A",["ଲୁ","ଣ"],"ନ ପଡ଼ିଲେ ସ୍ୱାଦ ନାହିଁ"]]},{"size":6,"entries":[[3,1,"A",["ପା","ହା","ଡ଼"],"ଉଚ୍ଚ, ଚଢ଼ିବାକୁ କଷ୍ଟ"],[3,2,"D",["ହା","ଣ୍ଡି"],"ରାନ୍ଧିବା ପାତ୍ର"],[2,1,"D",["ବା","ପା"],"ପିତା"],[2,0,"A",["ଜ","ବା"],"ଲାଲ ଫୁଲ, କାଳୀଙ୍କୁ ଦିଅନ୍ତି"],[0,0,"D",["ପି","ଆ","ଜ"],"କାଟିଲେ ଆଖିରେ ପାଣି"],[2,3,"D",["ଗୋ","ଡ଼"],"ଚାଲିବାକୁ"],[2,3,"A",["ଗୋ","ଲା","ପ"],"କଣ୍ଟା ଫୁଲ, ଲାଲ"]]},{"size":7,"entries":[[2,2,"A",["ନ","ଡ଼ି","ଆ"],"ଗଛରେ ଧରେ, ପାଣି ଥାଏ"],[2,4,"D",["ଆ","କା","ଶ"],"ଉପରେ, ନୀଳ"],[1,3,"D",["ଗା","ଡ଼ି"],"ଚକ ଥାଏ, ଚାଲେ"],[2,2,"D",["ନ","ଦୀ"],"ବହି ଚାଲେ, ପାଣିର ଧାରା"],[3,4,"A",["କା","ଗ","ଜ"],"ଏଥିରେ ଲେଖନ୍ତି"],[3,0,"A",["ହ","ଳ","ଦୀ"],"ହଳଦିଆ ରଙ୍ଗର ମସଲା"],[4,3,"A",["କେ","ଶ"],"ମୁଣ୍ଡରେ ଥାଏ"],[3,0,"D",["ହ","ସ"],"ଖୁସିରେ କରନ୍ତି"]]},{"size":6,"entries":[[3,1,"A",["ଚା","ମ","ଚ"],"ଖାଇବାକୁ ଧରନ୍ତି"],[3,1,"D",["ଚା","ଷୀ"],"କ୍ଷେତରେ କାମ କରେ"],[1,2,"D",["କ","ଲ","ମ"],"ଲେଖିବାକୁ"],[1,1,"A",["ଚ","କ"],"ଗାଡ଼ିରେ ଘୂରେ"],[3,3,"D",["ଚ","ପ","ଲ"],"ଗୋଡ଼ରେ ପିନ୍ଧନ୍ତି"],[5,2,"A",["ପୋ","ଲ"],"ନଦୀ ଉପରେ"],[0,1,"D",["ନା","ଚ"],"ତାଳେ କରନ୍ତି"]]},{"size":5,"entries":[[1,1,"A",["କ","ଲ","ମ"],"ଲେଖିବାକୁ"],[0,2,"D",["ଫୁ","ଲ"],"ବଗିଚାରେ ଫୁଟେ, ସୁଗନ୍ଧ ଦିଏ"],[1,3,"D",["ମ","ଇ","ଦା"],"ଏଥିରୁ ଲୁଚି ହୁଏ"],[3,3,"A",["ଦା","ନ୍ତ"],"ଚୋବାଇବାକୁ"],[1,1,"D",["କ","ବା","ଟ"],"ଖୋଲି ବନ୍ଦ ହୁଏ"],[3,0,"A",["ପେ","ଟ"],"ଖାଇଲେ ଭରେ"]]},{"size":7,"entries":[[2,1,"A",["କ","ବୁ","ତ","ର"],"ଶାନ୍ତିର ପକ୍ଷୀ"],[1,3,"D",["କ୍ଷେ","ତ"],"ଚାଷ ଜାଗା"],[2,4,"D",["ର","ସୁ","ଣ"],"ମସଲାରେ ପଡ଼େ"],[3,4,"A",["ସୁ","ଖ"],"ଦୁଃଖର ବିପରୀତ"],[4,3,"A",["ଲୁ","ଣ"],"ନ ପଡ଼ିଲେ ସ୍ୱାଦ ନାହିଁ"],[1,1,"D",["ଚ","କ"],"ଗାଡ଼ିରେ ଘୂରେ"],[4,3,"D",["ଲୁ","ଚି"],"ତେଲରେ ଭାଜି ହୁଏ"],[1,0,"A",["ନା","ଚ"],"ତାଳେ କରନ୍ତି"]]},{"size":6,"entries":[[2,1,"A",["ଚା","ମ","ଚ"],"ଖାଇବାକୁ ଧରନ୍ତି"],[2,1,"D",["ଚା","ଉ","ଳ"],"ଏଥିରୁ ଭାତ ହୁଏ"],[3,0,"A",["ନା","ଉ"],"ପାଣିରେ ଚାଲେ"],[2,3,"D",["ଚ","କ"],"ଗାଡ଼ିରେ ଘୂରେ"],[3,3,"A",["କ","ମ","ଳା"],"କମଳା ରଙ୍ଗର ଫଳ"],[3,4,"D",["ମ","ଲ୍ଲି"],"ଧଳା ସୁଗନ୍ଧି ଫୁଲ"],[0,2,"D",["କ","ଲ","ମ"],"ଲେଖିବାକୁ"]]},{"size":5,"entries":[[2,1,"A",["ପ","ଥ","ର"],"କଠିନ"],[1,1,"D",["ଚ","ପ","ଲ"],"ଗୋଡ଼ରେ ପିନ୍ଧନ୍ତି"],[3,0,"A",["ଫୁ","ଲ"],"ବଗିଚାରେ ଫୁଟେ, ସୁଗନ୍ଧ ଦିଏ"],[0,3,"D",["ମ","ନ୍ଦି","ର"],"ପୂଜା କରନ୍ତି"],[1,0,"A",["ନା","ଚ"],"ତାଳେ କରନ୍ତି"],[0,3,"A",["ମ","ଲ୍ଲି"],"ଧଳା ସୁଗନ୍ଧି ଫୁଲ"]]},{"size":7,"entries":[[2,1,"A",["ହ","ରି","ଣ"],"ଶିଙ୍ଗ ଥାଏ, ଦୌଡ଼େ"],[2,1,"D",["ହ","ସ"],"ଖୁସିରେ କରନ୍ତି"],[1,3,"D",["ପ","ଣ","ସ"],"ବଡ଼ କଣ୍ଟା ଫଳ"],[3,3,"A",["ସ","କା","ଳ"],"ଦିନର ଆରମ୍ଭ"],[3,4,"D",["କା","ଉ"],"କଳା ପକ୍ଷୀ, କା କା କରେ"],[2,5,"D",["ମୂ","ଳ"],"ଗଛର ତଳେ"],[1,3,"A",["ପ","କ୍ଷୀ"],"ଆକାଶରେ ଉଡ଼େ"],[3,0,"A",["ହଂ","ସ"],"ଧଳା, ପୋଖରୀରେ ପହଁରେ"]]},{"size":6,"entries":[[3,1,"A",["କ","ପୂ","ର"],"ଆରତିରେ ଜଳେ"],[3,1,"D",["କ","ଳା"],"କାଉ ରଙ୍ଗ"],[4,0,"A",["ମା","ଳା"],"ଫୁଲରେ ଗୁନ୍ଥନ୍ତି"],[4,0,"D",["ମା","ଛ"],"ପାଣିରେ ପହଁରେ"],[1,3,"D",["ବ","ଜା","ର"],"କିଣାବିକା ଜାଗା"],[1,3,"A",["ବ","ସ"],"ଲୋକ ବସି ଯାଆନ୍ତି"],[0,4,"D",["ହଂ","ସ"],"ଧଳା, ପୋଖରୀରେ ପହଁରେ"]]},{"size":7,"entries":[[2,2,"A",["ଗି","ଲା","ସ"],"ପାଣି ପିଅନ୍ତି"],[2,4,"D",["ସ","କା","ଳ"],"ଦିନର ଆରମ୍ଭ"],[3,4,"A",["କା","ଉ"],"କଳା ପକ୍ଷୀ, କା କା କରେ"],[4,2,"A",["କ","ମ","ଳ"],"ପୋଖରୀରେ ଫୁଟେ, ଲକ୍ଷ୍ମୀଙ୍କ ପ୍ରିୟ ଫୁଲ"],[1,3,"D",["ତା","ଲା"],"କବାଟରେ ଲାଗେ"],[4,2,"D",["କ","ଳା"],"କାଉ ରଙ୍ଗ"],[5,0,"A",["କ","ମ","ଳା"],"କମଳା ରଙ୍ଗର ଫଳ"],[4,0,"D",["ନା","କ"],"ଶୁଙ୍ଘିବାକୁ"]]}];
+
+var DISTRACTORS = ["କ","ଖ","ଗ","ଚ","ଟ","ଡ","ତ","ଦ","ନ","ପ","ବ","ମ","ର","ଲ","ସ","ହ","କା","ମା","ରା","ନା","ପା","ଲା","ତା","କି","ମି","ରି","ନି","କୁ","ମୁ","ରୁ","କେ","ମେ","କୋ","ମୋ","ଳ","ଣ","ଙ୍କ","ନ୍ତ"];
+var MONTHS = ["ଜାନୁଆରୀ","ଫେବୃଆରୀ","ମାର୍ଚ୍ଚ","ଏପ୍ରିଲ","ମଇ","ଜୁନ","ଜୁଲାଇ","ଅଗଷ୍ଟ","ସେପ୍ଟେମ୍ବର","ଅକ୍ଟୋବର","ନଭେମ୍ବର","ଡିସେମ୍ବର"];
+var OD = ["୦","୧","୨","୩","୪","୫","୬","୭","୮","୯"];
+function od(n){ return String(n).replace(/[0-9]/g, function(d){ return OD[+d]; }); }
+function $(id){ return document.getElementById(id); }
+function key(r,c){ return r + "," + c; }
+
+/* ---------- storage (totally local, on this iPad) ---------- */
+var store = {
+  get: function(k, dflt){
+    try { var v = localStorage.getItem("odia-crossword:" + k);
+          return v === null ? dflt : JSON.parse(v); }
+    catch(e){ return dflt; }
+  },
+  set: function(k, v){
+    try { localStorage.setItem("odia-crossword:" + k, JSON.stringify(v)); } catch(e){}
+  }
+};
+var totalScore = store.get("score", 0);
+var completed = store.get("completed", []);   /* puzzle indexes finished */
+var completedSet = {};
+completed.forEach(function(i){ completedSet[i] = true; });
+
+/* ---------- daily puzzle ---------- */
+function dailyIndex(){
+  var now = new Date();
+  var day = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) -
+                        new Date(2026, 0, 1)) / 86400000);
+  return ((day % PUZZLES.length) + PUZZLES.length) % PUZZLES.length;
+}
+var todayIdx = dailyIndex();
+var curIdx = todayIdx;
+
+/* ---------- per-puzzle state ---------- */
+var P = null;          /* {size, entries:[{r,c,d,aks,clue,num,cells:[[r,c]..]}]} */
+var solution = {};     /* "r,c" -> akshara */
+var fills = {};        /* "r,c" -> akshara typed */
+var locked = {};       /* "r,c" -> "ok" | "hint" (cannot change) */
+var badMarks = {};     /* "r,c" -> true (marked wrong by check) */
+var selEntry = null, selCell = null;
+var scored = true;     /* false when replaying an already-completed puzzle */
+var finished = false;
+
+function buildPuzzle(idx){
+  var raw = PUZZLES[idx];
+  var entries = raw.entries.map(function(e){
+    var cells = e[3].map(function(a, k){
+      return [e[0] + (e[2] === "D" ? k : 0), e[1] + (e[2] === "A" ? k : 0)];
+    });
+    return { r:e[0], c:e[1], d:e[2], aks:e[3], clue:e[4], cells:cells, num:0 };
+  });
+  /* standard numbering: reading order of entry starts */
+  var starts = {};
+  entries.forEach(function(en){ starts[key(en.r, en.c)] = true; });
+  var n = 0, numAt = {};
+  for (var r = 0; r < raw.size; r++)
+    for (var c = 0; c < raw.size; c++)
+      if (starts[key(r,c)]) numAt[key(r,c)] = ++n;
+  entries.forEach(function(en){ en.num = numAt[key(en.r, en.c)]; });
+  solution = {};
+  entries.forEach(function(en){
+    en.cells.forEach(function(cell, k){ solution[key(cell[0], cell[1])] = en.aks[k]; });
+  });
+  return { size: raw.size, entries: entries, numAt: numAt };
+}
+
+function entriesAt(r, c){
+  return P.entries.filter(function(en){
+    return en.cells.some(function(cell){ return cell[0] === r && cell[1] === c; });
+  });
+}
+function entryDone(en){
+  return en.cells.every(function(cell){
+    var k = key(cell[0], cell[1]);
+    return fills[k] === solution[k];
+  });
+}
+function allDone(){
+  return Object.keys(solution).every(function(k){ return fills[k] === solution[k]; });
+}
+
+/* deterministic shuffle so the letter bank is stable for a puzzle */
+function seededShuffle(arr, seed){
+  var a = arr.slice(), s = seed >>> 0;
+  function rnd(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function loadPuzzle(idx, restore){
+  curIdx = idx;
+  P = buildPuzzle(idx);
+  fills = {}; locked = {}; badMarks = {};
+  finished = false;
+  scored = !completedSet[idx];
+
+  if (restore){
+    var prog = store.get("progress", null);
+    if (prog && prog.idx === idx){
+      fills = prog.fills || {}; locked = prog.locked || {};
+      if (allDone()) finished = true;
+    }
+  }
+
+  /* header labels */
+  var now = new Date();
+  $("dateLabel").textContent = "ଆଜି: " + od(now.getDate()) + " " + MONTHS[now.getMonth()] + " " + od(now.getFullYear());
+  $("puzzleLabel").textContent = (idx === todayIdx ? "ଆଜିର ଖେଳ" : "ଖେଳ") + " " + od(idx + 1) +
+    (completedSet[idx] ? " (ସମ୍ପୂର୍ଣ୍ଣ ✓)" : "");
+  $("todayBtn").style.display = (idx === todayIdx) ? "none" : "inline-block";
+  updateScore();
+
+  buildBoard();
+  buildClues();
+  buildBank();
+  /* select first unfinished entry, first empty cell */
+  var ordered = P.entries.slice().sort(function(a, b){
+    return (a.d === b.d ? a.num - b.num : (a.d === "A" ? -1 : 1));
+  });
+  var first = ordered.filter(function(en){ return !entryDone(en); })[0] || ordered[0];
+  selectEntry(first, true);
+  setMsg(finished ? "ଏହି ଖେଳ ସମ୍ପୂର୍ଣ୍ଣ ହୋଇଛି। ପରବର୍ତ୍ତୀ ଖେଳ ଖେଳନ୍ତୁ।"
+                  : "ଘର ଛୁଅଁନ୍ତୁ, ତା'ପରେ ତଳୁ ଅକ୍ଷର ଛୁଅଁନ୍ତୁ।");
+  fitBoard();
+}
+
+function saveProgress(){
+  store.set("progress", { idx: curIdx, fills: fills, locked: locked });
+}
+function updateScore(){
+  $("scoreVal").textContent = od(totalScore);
+  $("doneVal").textContent = od(completed.length);
+}
+function addScore(delta){
+  if (!scored) return;
+  totalScore = Math.max(0, totalScore + delta);
+  store.set("score", totalScore);
+  updateScore();
+}
+function setMsg(t){ $("msg").textContent = t; }
+
+/* ---------- board ---------- */
+var cellEls = {};
+function buildBoard(){
+  var board = $("board");
+  board.innerHTML = "";
+  board.style.gridTemplateColumns = "repeat(" + P.size + ", 1fr)";
+  board.style.gridTemplateRows = "repeat(" + P.size + ", 1fr)";
+  cellEls = {};
+  for (var r = 0; r < P.size; r++){
+    for (var c = 0; c < P.size; c++){
+      var k = key(r, c);
+      if (!solution[k]){
+        var blank = document.createElement("div");
+        blank.className = "blank";
+        board.appendChild(blank);
+        continue;
+      }
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cell";
+      b.setAttribute("role", "gridcell");
+      (function(rr, cc){
+        b.addEventListener("click", function(){ tapCell(rr, cc); });
+      })(r, c);
+      board.appendChild(b);
+      cellEls[k] = b;
+    }
+  }
+  refreshCells();
+}
+function refreshCells(){
+  Object.keys(cellEls).forEach(function(k){
+    var el = cellEls[k], parts = k.split(","), r = +parts[0], c = +parts[1];
+    var inWord = selEntry && selEntry.cells.some(function(cell){
+      return cell[0] === r && cell[1] === c;
+    });
+    el.className = "cell" +
+      (inWord ? " inword" : "") +
+      (selCell && selCell[0] === r && selCell[1] === c ? " selected" : "") +
+      (locked[k] === "ok" ? " ok" : "") +
+      (locked[k] === "hint" ? " hinted" : "") +
+      (badMarks[k] && !locked[k] ? " bad" : "");
+    el.innerHTML = "";
+    if (P.numAt[k]){
+      var num = document.createElement("span");
+      num.className = "num"; num.textContent = od(P.numAt[k]);
+      el.appendChild(num);
+    }
+    if (fills[k]) el.appendChild(document.createTextNode(fills[k]));
+    el.setAttribute("aria-label",
+      "ଘର " + (P.numAt[k] ? od(P.numAt[k]) + " " : "") + (fills[k] || "ଖାଲି"));
+  });
+  /* clue list states */
+  P.entries.forEach(function(en){
+    if (!en.el) return;
+    en.el.className = "clue" + (en === selEntry ? " active" : "") + (entryDone(en) ? " done" : "");
+  });
+  if (selEntry){
+    $("clueBar").textContent =
+      od(selEntry.num) + ". " + (selEntry.d === "A" ? "→ ଆଡ଼କୁ: " : "↓ ତଳକୁ: ") + selEntry.clue;
+  }
+}
+function fitBoard(){
+  var wrap = $("boardWrap"), board = $("board");
+  if (!P) return;
+  var side = Math.min(wrap.clientWidth, wrap.clientHeight, 580);
+  side = Math.max(side, 200);
+  board.style.width = side + "px";
+  board.style.height = side + "px";
+  board.style.fontSize = Math.floor(side / P.size * 0.52) + "px";
+}
+window.addEventListener("resize", fitBoard);
+window.addEventListener("orientationchange", function(){ setTimeout(fitBoard, 250); });
+
+/* ---------- clues ---------- */
+function buildClues(){
+  var panel = $("cluesPanel");
+  panel.innerHTML = "";
+  [["A", "→ ଆଡ଼କୁ"], ["D", "↓ ତଳକୁ"]].forEach(function(pair){
+    var list = P.entries.filter(function(en){ return en.d === pair[0]; })
+                        .sort(function(a, b){ return a.num - b.num; });
+    if (!list.length) return;
+    var h = document.createElement("h2");
+    h.textContent = pair[1];
+    panel.appendChild(h);
+    list.forEach(function(en){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "clue";
+      var n = document.createElement("span");
+      n.className = "n"; n.textContent = od(en.num);
+      var t = document.createElement("span");
+      t.textContent = en.clue + " ";
+      var len = document.createElement("span");
+      len.className = "len"; len.textContent = "(" + od(en.aks.length) + " ଅକ୍ଷର)";
+      t.appendChild(len);
+      b.appendChild(n); b.appendChild(t);
+      b.addEventListener("click", function(){ selectEntry(en, true); });
+      en.el = b;
+      panel.appendChild(b);
+    });
+  });
+}
+
+/* ---------- letter bank ---------- */
+function buildBank(){
+  var needed = [];
+  Object.keys(solution).forEach(function(k){
+    if (needed.indexOf(solution[k]) === -1) needed.push(solution[k]);
+  });
+  var extraCount = needed.length > 11 ? 3 : 4;
+  var pool = seededShuffle(DISTRACTORS.filter(function(a){
+    return needed.indexOf(a) === -1;
+  }), curIdx * 7919 + 17).slice(0, extraCount);
+  var letters = seededShuffle(needed.concat(pool), curIdx * 104729 + 5);
+  var bank = $("bank");
+  bank.innerHTML = "";
+  letters.forEach(function(a){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = a;
+    b.setAttribute("aria-label", "ଅକ୍ଷର " + a);
+    b.addEventListener("click", function(){ tapLetter(a); });
+    bank.appendChild(b);
+  });
+}
+
+/* ---------- play ---------- */
+function selectEntry(en, jumpToEmpty){
+  selEntry = en;
+  var target = null;
+  if (jumpToEmpty){
+    for (var i = 0; i < en.cells.length; i++){
+      var k = key(en.cells[i][0], en.cells[i][1]);
+      if (!locked[k] && fills[k] !== solution[k]){ target = en.cells[i]; break; }
+    }
+  }
+  selCell = target || en.cells[0];
+  refreshCells();
+}
+function tapCell(r, c){
+  var here = entriesAt(r, c);
+  if (selCell && selCell[0] === r && selCell[1] === c && here.length > 1){
+    /* tap again: switch direction */
+    var other = here.filter(function(en){ return en !== selEntry; })[0];
+    selEntry = other; selCell = [r, c];
+  } else {
+    var sameDir = here.filter(function(en){
+      return selEntry && en.d === selEntry.d;
+    })[0];
+    selEntry = sameDir || here[0];
+    selCell = [r, c];
+  }
+  refreshCells();
+}
+function advance(){
+  if (!selEntry || !selCell) return;
+  var idx = -1;
+  selEntry.cells.forEach(function(cell, i){
+    if (cell[0] === selCell[0] && cell[1] === selCell[1]) idx = i;
+  });
+  for (var i = idx + 1; i < selEntry.cells.length; i++){
+    var k = key(selEntry.cells[i][0], selEntry.cells[i][1]);
+    if (!locked[k]){ selCell = selEntry.cells[i]; return; }
+  }
+  /* entry finished: move to next unfinished entry */
+  if (entryDone(selEntry)){
+    var rest = P.entries.filter(function(en){ return !entryDone(en); })
+      .sort(function(a, b){
+        return (a.d === b.d ? a.num - b.num : (a.d === "A" ? -1 : 1));
+      });
+    if (rest.length){ selectEntry(rest[0], true); return; }
+  }
+}
+function tapLetter(a){
+  if (finished || !selCell) return;
+  var k = key(selCell[0], selCell[1]);
+  if (locked[k]){ setMsg("ଏହି ଘର ଠିକ୍ ହୋଇଛି, ବଦଳାଇବା ଦରକାର ନାହିଁ।"); return; }
+  fills[k] = a;
+  delete badMarks[k];
+  saveProgress();
+  if (allDone()){ refreshCells(); completePuzzle(); return; }
+  advance();
+  refreshCells();
+}
+$("eraseBtn").addEventListener("click", function(){
+  if (finished || !selCell) return;
+  var k = key(selCell[0], selCell[1]);
+  if (locked[k]){ setMsg("ଏହି ଘର ଠିକ୍ ହୋଇଛି।"); return; }
+  delete fills[k];
+  delete badMarks[k];
+  saveProgress();
+  refreshCells();
+});
+$("checkBtn").addEventListener("click", function(){
+  if (finished) return;
+  var wrong = 0, empty = 0, newlyRight = 0;
+  Object.keys(solution).forEach(function(k){
+    if (locked[k]) return;
+    if (!fills[k]){ empty++; return; }
+    if (fills[k] === solution[k]){ locked[k] = "ok"; delete badMarks[k]; newlyRight++; }
+    else { badMarks[k] = true; wrong++; }
+  });
+  if (newlyRight) addScore(newlyRight * 10);
+  saveProgress();
+  refreshCells();
+  if (allDone()){ completePuzzle(); return; }
+  if (wrong === 0 && empty === 0) setMsg("ସବୁ ଠିକ୍!");
+  else if (wrong === 0) setMsg("ଏପର୍ଯ୍ୟନ୍ତ ସବୁ ଠିକ୍। ଆଉ " + od(empty) + " ଘର ଖାଲି ଅଛି।");
+  else setMsg(od(wrong) + " ଘର ଭୁଲ୍ ଅଛି (ଗୋଲାପୀ ରଙ୍ଗ)। ଆଉ ଥରେ ଚେଷ୍ଟା କରନ୍ତୁ।");
+});
+$("hintBtn").addEventListener("click", function(){
+  if (finished) return;
+  var target = null;
+  function usable(cell){
+    var k = key(cell[0], cell[1]);
+    return !locked[k] && fills[k] !== solution[k];
+  }
+  if (selCell && usable(selCell)) target = selCell;
+  else if (selEntry) target = selEntry.cells.filter(usable)[0] || null;
+  if (!target){
+    var any = Object.keys(solution).filter(function(k){
+      var p = k.split(","); return usable([+p[0], +p[1]]);
+    })[0];
+    if (any){ var p = any.split(","); target = [+p[0], +p[1]]; }
+  }
+  if (!target){ setMsg("ସବୁ ଘର ଠିକ୍ ଅଛି!"); return; }
+  var k = key(target[0], target[1]);
+  fills[k] = solution[k];
+  locked[k] = "hint";
+  delete badMarks[k];
+  addScore(-5);
+  selCell = target;
+  var here = entriesAt(target[0], target[1]);
+  if (here.indexOf(selEntry) === -1) selEntry = here[0];
+  saveProgress();
+  setMsg("ଗୋଟେ ଅକ୍ଷର ଦେଖାଇଦେଲି (ନୀଳ ରଙ୍ଗ)।");
+  if (allDone()){ refreshCells(); completePuzzle(); return; }
+  advance();
+  refreshCells();
+});
+$("nextBtn").addEventListener("click", function(){
+  loadPuzzle((curIdx + 1) % PUZZLES.length, false);
+});
+$("todayBtn").addEventListener("click", function(){
+  loadPuzzle(todayIdx, true);
+});
+
+/* ---------- completion ---------- */
+function completePuzzle(){
+  finished = true;
+  var firstTime = !completedSet[curIdx];
+  if (firstTime){
+    completed.push(curIdx);
+    completedSet[curIdx] = true;
+    store.set("completed", completed);
+    addScore(50);
+  }
+  updateScore();
+  $("puzzleLabel").textContent = (curIdx === todayIdx ? "ଆଜିର ଖେଳ" : "ଖେଳ") + " " +
+    od(curIdx + 1) + " (ସମ୍ପୂର୍ଣ୍ଣ ✓)";
+  $("celebrateSub").textContent = firstTime
+    ? "ଖେଳ " + od(curIdx + 1) + " ସମ୍ପୂର୍ଣ୍ଣ! ବୋନସ୍ +" + od(50) + " ପଏଣ୍ଟ। ମୋଟ ପଏଣ୍ଟ: " + od(totalScore) + "।"
+    : "ଖେଳ " + od(curIdx + 1) + " ପୁଣି ସମ୍ପୂର୍ଣ୍ଣ! ମୋଟ ପଏଣ୍ଟ: " + od(totalScore) + "।";
+  var box = $("celebrateBox");
+  var colors = ["#0f766e", "#d97706", "#dc2626", "#2563eb", "#db2777", "#65a30d"];
+  for (var i = 0; i < 36; i++){
+    var d = document.createElement("div");
+    d.className = "confetti";
+    d.style.left = (Math.random() * 96) + "%";
+    d.style.background = colors[i % colors.length];
+    d.style.animationDelay = (Math.random() * 0.7) + "s";
+    box.appendChild(d);
+    (function(el){ setTimeout(function(){ el.remove(); }, 3800); })(d);
+  }
+  $("overlay").className = "overlay show";
+  setMsg("ବାହା! ସବୁ ଠିକ୍!");
+}
+$("celebrateNext").addEventListener("click", function(){
+  $("overlay").className = "overlay";
+  loadPuzzle((curIdx + 1) % PUZZLES.length, false);
+});
+$("celebrateClose").addEventListener("click", function(){
+  $("overlay").className = "overlay";
+});
+
+loadPuzzle(todayIdx, true);
+</script>
+</body>
+</html>
