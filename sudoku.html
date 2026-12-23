@@ -62,6 +62,16 @@
   button:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
   .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 40px; }
   .hidden { display: none !important; }
+  .main-page-row { max-width: 640px; margin: 0 auto 16px; }
+  .main-page-row.menu-row-wrap { max-width: 560px; }
+  .main-page-link {
+    display: inline-block; min-height: 64px; line-height: 1.2;
+    font-size: 25px; font-weight: 800; text-decoration: none;
+    padding: 16px 24px; border-radius: 16px;
+    border: 3px solid var(--btn-border); background: var(--btn); color: var(--accent);
+  }
+  .main-page-link:active { background: var(--peer); }
+  .main-page-link:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
 
   /* ---------- Menu ---------- */
   .menu-title { font-size: 56px; font-weight: 800; text-align: center; margin: 18px 0 4px; letter-spacing: 1px; }
@@ -233,6 +243,7 @@
     .game-right .pad { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
     .game-right .pad-btn { -webkit-flex: 1 1 28%; flex: 1 1 28%; margin: 0 8px 10px 0; min-height: 92px; }
     .topbar { max-width: 968px; }
+    #screen-game .main-page-row { max-width: 968px; }
   }
 
   /* ---------- Win overlay ---------- */
@@ -268,6 +279,7 @@
 
   <!-- ======== MENU ======== -->
   <section id="screen-menu">
+    <div class="main-page-row menu-row-wrap"><a class="main-page-link" href="index.htm">‹ Main page</a></div>
     <h1 class="menu-title">Sudoku</h1>
     <p class="menu-sub">Pick a level and play.</p>
     <div class="menu-list">
@@ -296,6 +308,7 @@
 
   <!-- ======== HIGH SCORES ======== -->
   <section id="screen-scores" class="hidden">
+    <div class="main-page-row"><a class="main-page-link" href="index.htm">‹ Main page</a></div>
     <div class="panel">
       <h2>High scores</h2>
       <table class="scores">
@@ -311,6 +324,7 @@
 
   <!-- ======== HOW TO PLAY ======== -->
   <section id="screen-help" class="hidden">
+    <div class="main-page-row"><a class="main-page-link" href="index.htm">‹ Main page</a></div>
     <div class="panel">
       <h2>How to play</h2>
       <p>Fill every empty square with a number from 1 to 9. Each row, each column, and each of the nine boxes must contain every number exactly once.</p>
@@ -329,6 +343,7 @@
 
   <!-- ======== GAME ======== -->
   <section id="screen-game" class="hidden">
+    <div class="main-page-row"><a class="main-page-link" href="index.htm">‹ Main page</a></div>
     <div class="topbar">
       <button type="button" class="menu-link" id="btn-menu">‹ Menu</button>
       <span class="diff-label" id="diff-label">Easy</span>
@@ -372,6 +387,7 @@
     </div>
     <button type="button" class="win-btn" id="btn-win-again">Play another</button>
     <button type="button" class="win-btn secondary" id="btn-win-menu">Back to menu</button>
+    <a class="win-btn secondary" href="index.htm" style="text-decoration:none;">‹ Main page</a>
   </div>
 </div>
 
