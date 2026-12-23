@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="icon" href="data:," />
+<title>Sudoku</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #eef2f7;
+    --panel: #ffffff;
+    --ink: #14213d;
+    --muted: #4a5a75;
+    --line: #b9c4d6;
+    --thick: #14213d;
+    --accent: #1450b4;
+    --accent-ink: #ffffff;
+    --peer: #e3ebf9;
+    --same: #bcd2f5;
+    --selected: #ffd75e;
+    --user: #1450b4;
+    --wrong: #c81e1e;
+    --wrong-bg: #fde3e3;
+    --good: #137333;
+    --btn: #ffffff;
+    --btn-border: #8fa3c0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1526;
+      --panel: #16223c;
+      --ink: #f2f6ff;
+      --muted: #b7c5de;
+      --line: #3c4f73;
+      --thick: #dbe7ff;
+      --accent: #6ea8ff;
+      --accent-ink: #0d1526;
+      --peer: #1e2f52;
+      --same: #2c4a82;
+      --selected: #b8860b;
+      --user: #8fbcff;
+      --wrong: #ff9d9d;
+      --wrong-bg: #5a1f24;
+      --good: #7ee2a0;
+      --btn: #1a2947;
+      --btn-border: #54709f;
+    }
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    -webkit-text-size-adjust: 100%;
+  }
+  button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 40px; }
+  .hidden { display: none !important; }
+
+  /* ---------- Menu ---------- */
+  .menu-title { font-size: 56px; font-weight: 800; text-align: center; margin: 18px 0 4px; letter-spacing: 1px; }
+  .menu-sub { text-align: center; font-size: 21px; color: var(--muted); margin: 0 0 28px; }
+  .menu-list { max-width: 560px; margin: 0 auto; }
+  .menu-btn {
+    display: block; width: 100%; text-align: left;
+    background: var(--btn); color: var(--ink);
+    border: 3px solid var(--btn-border); border-radius: 18px;
+    padding: 20px 24px; margin: 0 0 16px; min-height: 84px;
+  }
+  .menu-btn:active { background: var(--peer); }
+  .menu-btn .big { display: block; font-size: 32px; font-weight: 700; }
+  .menu-btn .small { display: block; font-size: 19px; color: var(--muted); margin-top: 4px; }
+  .menu-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .menu-btn.primary .small { color: var(--accent-ink); opacity: 0.9; }
+  .menu-btn.confirm { background: var(--selected); border-color: var(--thick); color: #14213d; }
+  .menu-btn.confirm .small { color: #14213d; }
+  .menu-row { display: -webkit-flex; display: flex; }
+  .menu-row .menu-btn { -webkit-flex: 1; flex: 1; text-align: center; }
+  .menu-row .menu-btn:first-child { margin-right: 16px; }
+  .menu-row .menu-btn .big { font-size: 26px; }
+
+  /* ---------- Panels (scores / help) ---------- */
+  .panel {
+    background: var(--panel); border: 3px solid var(--btn-border);
+    border-radius: 18px; padding: 24px; max-width: 640px; margin: 0 auto;
+  }
+  .panel h2 { font-size: 36px; margin: 0 0 18px; }
+  .panel p, .panel li { font-size: 21px; line-height: 1.55; }
+  .panel ul { padding-left: 26px; margin: 8px 0 16px; }
+  .panel li { margin-bottom: 10px; }
+  table.scores { width: 100%; border-collapse: collapse; font-size: 23px; }
+  table.scores th, table.scores td { padding: 14px 8px; border-bottom: 2px solid var(--line); text-align: left; }
+  table.scores th { color: var(--muted); font-size: 19px; }
+  table.scores td.num, table.scores th.num { text-align: right; }
+  .back-btn, .danger-btn {
+    display: block; width: 100%; max-width: 640px; margin: 18px auto 0;
+    font-size: 26px; font-weight: 700; padding: 18px; min-height: 72px;
+    border-radius: 16px; border: 3px solid var(--accent);
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .danger-btn { background: var(--btn); color: var(--wrong); border-color: var(--wrong); font-size: 21px; min-height: 60px; }
+  .danger-btn.confirm { background: var(--wrong); color: #fff; }
+
+  /* ---------- Game ---------- */
+  .topbar {
+    display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    max-width: 640px; margin: 0 auto 10px;
+  }
+  .menu-link {
+    font-size: 22px; font-weight: 700; padding: 12px 20px; min-height: 56px;
+    border-radius: 14px; border: 3px solid var(--btn-border);
+    background: var(--btn); color: var(--ink);
+  }
+  .diff-label { font-size: 26px; font-weight: 800; }
+  .stats {
+    display: -webkit-flex; display: flex; max-width: 640px; margin: 0 auto 12px;
+    background: var(--panel); border: 3px solid var(--btn-border); border-radius: 16px;
+    padding: 10px 6px; text-align: center;
+  }
+  .stat { -webkit-flex: 1; flex: 1; }
+  .stat .label { display: block; font-size: 16px; color: var(--muted); font-weight: 600; }
+  .stat .value { display: block; font-size: 30px; font-weight: 800; line-height: 1.2; }
+  .stat .value.bad { color: var(--wrong); }
+
+  .board-box { max-width: 640px; margin: 0 auto; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    width: 100%;
+    height: 94vw;
+    max-height: 640px;
+    background: var(--panel);
+    border: 4px solid var(--thick);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  @media (min-width: 700px) { .board { height: 640px; } }
+  .cell {
+    position: relative;
+    border: 0;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    padding: 0; margin: 0;
+    font-size: 34px; font-weight: 700; line-height: 1;
+    min-height: 0;
+  }
+  @media (max-width: 480px) { .cell { font-size: 26px; } }
+  .cell.br { border-right: 3px solid var(--thick); }
+  .cell.bb { border-bottom: 3px solid var(--thick); }
+  .cell.last-col { border-right: 0; }
+  .cell.last-row { border-bottom: 0; }
+  .cell.peer { background: var(--peer); }
+  .cell.same { background: var(--same); }
+  .cell.selected { background: var(--selected); color: #14213d; box-shadow: inset 0 0 0 3px var(--thick); }
+  .cell.user { color: var(--user); font-weight: 600; }
+  .cell.wrong { color: var(--wrong); background: var(--wrong-bg); font-weight: 800; }
+  .cell.selected.wrong { background: var(--selected); color: var(--wrong); }
+  .cell .notes {
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    width: 100%; height: 100%; padding: 2px;
+  }
+  .cell .notes span {
+    font-size: 14px; font-weight: 600; color: var(--muted);
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: center; justify-content: center;
+    line-height: 1;
+  }
+  @media (max-width: 480px) { .cell .notes span { font-size: 11px; } }
+
+  .message {
+    max-width: 640px; margin: 12px auto 0; min-height: 30px;
+    font-size: 20px; text-align: center; color: var(--muted); font-weight: 600;
+  }
+  .message.warn { color: var(--wrong); }
+  .message.good { color: var(--good); }
+
+  .controls {
+    display: -webkit-flex; display: flex; max-width: 640px; margin: 10px auto 0;
+  }
+  .ctl-btn {
+    -webkit-flex: 1; flex: 1; margin-right: 10px;
+    font-size: 21px; font-weight: 700; padding: 14px 4px; min-height: 68px;
+    border-radius: 14px; border: 3px solid var(--btn-border);
+    background: var(--btn); color: var(--ink);
+  }
+  .ctl-btn:last-child { margin-right: 0; }
+  .ctl-btn:active { background: var(--peer); }
+  .ctl-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .ctl-btn:disabled { opacity: 0.4; }
+
+  .pad {
+    display: -webkit-flex; display: flex; max-width: 640px; margin: 14px auto 0;
+  }
+  .pad-btn {
+    -webkit-flex: 1; flex: 1; margin-right: 8px;
+    background: var(--btn); color: var(--accent);
+    border: 3px solid var(--btn-border); border-radius: 14px;
+    padding: 8px 0 6px; min-height: 84px;
+  }
+  .pad-btn:last-child { margin-right: 0; }
+  .pad-btn:active { background: var(--peer); }
+  .pad-btn .digit { display: block; font-size: 40px; font-weight: 800; line-height: 1.1; }
+  .pad-btn .left { display: block; font-size: 16px; font-weight: 700; color: var(--muted); }
+  .pad-btn.done { opacity: 0.35; }
+  @media (max-width: 480px) {
+    .pad-btn { min-height: 72px; margin-right: 5px; border-width: 2px; }
+    .pad-btn .digit { font-size: 30px; }
+    .ctl-btn { font-size: 18px; margin-right: 6px; }
+    .menu-title { font-size: 44px; }
+    .stat .value { font-size: 24px; }
+  }
+
+  /* Landscape iPad / desktop: board left, controls right */
+  @media (min-width: 980px) and (orientation: landscape) {
+    .game-layout { display: -webkit-flex; display: flex; -webkit-align-items: flex-start; align-items: flex-start; -webkit-justify-content: center; justify-content: center; }
+    .game-left { width: 640px; -webkit-flex: none; flex: none; }
+    .game-right { width: 300px; margin-left: 28px; padding-top: 8px; }
+    .game-right .stats { -webkit-flex-direction: column; flex-direction: column; }
+    .game-right .stat { padding: 6px 0; }
+    .game-right .controls { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+    .game-right .ctl-btn { -webkit-flex: 1 1 40%; flex: 1 1 40%; margin: 0 8px 10px 0; }
+    .game-right .pad { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+    .game-right .pad-btn { -webkit-flex: 1 1 28%; flex: 1 1 28%; margin: 0 8px 10px 0; min-height: 92px; }
+    .topbar { max-width: 968px; }
+  }
+
+  /* ---------- Win overlay ---------- */
+  .overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 18, 38, 0.72);
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: center; justify-content: center;
+    padding: 20px; z-index: 50;
+  }
+  .win-card {
+    background: var(--panel); color: var(--ink);
+    border-radius: 22px; padding: 34px 30px; max-width: 520px; width: 100%;
+    text-align: center; border: 4px solid var(--accent);
+  }
+  .win-card h2 { font-size: 44px; margin: 0 0 8px; }
+  .win-card .win-sub { font-size: 22px; color: var(--muted); margin: 0 0 20px; }
+  .win-rows { font-size: 23px; text-align: left; margin: 0 auto 22px; max-width: 380px; }
+  .win-rows .row { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; padding: 9px 0; border-bottom: 2px solid var(--line); }
+  .win-rows .row.total { font-weight: 800; font-size: 27px; border-bottom: 0; }
+  .new-best { font-size: 24px; font-weight: 800; color: var(--good); margin: 0 0 16px; }
+  .win-btn {
+    display: block; width: 100%; font-size: 27px; font-weight: 700;
+    padding: 18px; min-height: 74px; border-radius: 16px; margin-top: 12px;
+    border: 3px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+  }
+  .win-btn.secondary { background: var(--btn); color: var(--ink); border-color: var(--btn-border); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======== MENU ======== -->
+  <section id="screen-menu">
+    <h1 class="menu-title">Sudoku</h1>
+    <p class="menu-sub">Pick a level and play.</p>
+    <div class="menu-list">
+      <button type="button" class="menu-btn primary hidden" id="btn-continue">
+        <span class="big">Continue game</span>
+        <span class="small" id="continue-detail"></span>
+      </button>
+      <button type="button" class="menu-btn" data-new="easy">
+        <span class="big">Easy</span>
+        <span class="small" id="best-easy"></span>
+      </button>
+      <button type="button" class="menu-btn" data-new="medium">
+        <span class="big">Medium</span>
+        <span class="small" id="best-medium"></span>
+      </button>
+      <button type="button" class="menu-btn" data-new="hard">
+        <span class="big">Hard</span>
+        <span class="small" id="best-hard"></span>
+      </button>
+      <div class="menu-row">
+        <button type="button" class="menu-btn" id="btn-scores"><span class="big">High scores</span></button>
+        <button type="button" class="menu-btn" id="btn-help"><span class="big">How to play</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== HIGH SCORES ======== -->
+  <section id="screen-scores" class="hidden">
+    <div class="panel">
+      <h2>High scores</h2>
+      <table class="scores">
+        <tr><th>Level</th><th class="num">Best score</th><th class="num">Best time</th><th class="num">Games won</th></tr>
+        <tr><td>Easy</td><td class="num" id="score-easy">—</td><td class="num" id="time-easy">—</td><td class="num" id="won-easy">0</td></tr>
+        <tr><td>Medium</td><td class="num" id="score-medium">—</td><td class="num" id="time-medium">—</td><td class="num" id="won-medium">0</td></tr>
+        <tr><td>Hard</td><td class="num" id="score-hard">—</td><td class="num" id="time-hard">—</td><td class="num" id="won-hard">0</td></tr>
+      </table>
+    </div>
+    <button type="button" class="back-btn" data-back>Back to menu</button>
+    <button type="button" class="danger-btn" id="btn-reset-scores">Reset high scores</button>
+  </section>
+
+  <!-- ======== HOW TO PLAY ======== -->
+  <section id="screen-help" class="hidden">
+    <div class="panel">
+      <h2>How to play</h2>
+      <p>Fill every empty square with a number from 1 to 9. Each row, each column, and each of the nine boxes must contain every number exactly once.</p>
+      <ul>
+        <li>Tap a square, then tap a number below the board.</li>
+        <li>The small number under each button shows how many of that digit are still left to place.</li>
+        <li><strong>Notes</strong> lets you write small pencil marks in a square while you think.</li>
+        <li><strong>Erase</strong> clears a square. <strong>Undo</strong> takes back your last move.</li>
+        <li><strong>Hint</strong> fills in one square for you.</li>
+      </ul>
+      <p><strong>Points.</strong> A correct number earns points — more on Medium and Hard. A mistake or a hint takes some points away. Finishing quickly earns a time bonus. There is no losing: take as long as you like, and mistakes never end the game.</p>
+      <p>Your best score for each level is remembered on this iPad, and an unfinished game waits for you under <strong>Continue game</strong>.</p>
+    </div>
+    <button type="button" class="back-btn" data-back>Back to menu</button>
+  </section>
+
+  <!-- ======== GAME ======== -->
+  <section id="screen-game" class="hidden">
+    <div class="topbar">
+      <button type="button" class="menu-link" id="btn-menu">‹ Menu</button>
+      <span class="diff-label" id="diff-label">Easy</span>
+      <button type="button" class="menu-link" id="btn-new-same">New game</button>
+    </div>
+    <div class="game-layout">
+      <div class="game-left">
+        <div class="board-box"><div class="board" id="board" role="grid" aria-label="Sudoku board"></div></div>
+        <p class="message" id="message" aria-live="polite"></p>
+      </div>
+      <div class="game-right">
+        <div class="stats">
+          <div class="stat"><span class="label">Score</span><span class="value" id="stat-score">0</span></div>
+          <div class="stat"><span class="label">Time</span><span class="value" id="stat-time">0:00</span></div>
+          <div class="stat"><span class="label">Mistakes</span><span class="value" id="stat-mistakes">0</span></div>
+        </div>
+        <div class="controls">
+          <button type="button" class="ctl-btn" id="btn-notes" aria-pressed="false">Notes off</button>
+          <button type="button" class="ctl-btn" id="btn-erase">Erase</button>
+          <button type="button" class="ctl-btn" id="btn-undo">Undo</button>
+          <button type="button" class="ctl-btn" id="btn-hint">Hint</button>
+        </div>
+        <div class="pad" id="pad"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======== WIN ======== -->
+<div class="overlay hidden" id="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-title">
+  <div class="win-card">
+    <h2 id="win-title">Well done!</h2>
+    <p class="win-sub" id="win-sub">Puzzle complete.</p>
+    <p class="new-best hidden" id="win-newbest">New best score for this level!</p>
+    <div class="win-rows">
+      <div class="row"><span>Points for numbers</span><span id="win-points">0</span></div>
+      <div class="row"><span>Time bonus</span><span id="win-bonus">0</span></div>
+      <div class="row"><span>Time taken</span><span id="win-time">0:00</span></div>
+      <div class="row"><span>Mistakes</span><span id="win-mistakes">0</span></div>
+      <div class="row total"><span>Final score</span><span id="win-total">0</span></div>
+    </div>
+    <button type="button" class="win-btn" id="btn-win-again">Play another</button>
+    <button type="button" class="win-btn secondary" id="btn-win-menu">Back to menu</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- Settings ---------------- */
+  var LEVELS = {
+    easy:   { label: "Easy",   clues: 40, points: 10, mistakePenalty: 5,  hintPenalty: 15, bonusMax: 300,  bonusStep: 5 },
+    medium: { label: "Medium", clues: 32, points: 20, mistakePenalty: 10, hintPenalty: 30, bonusMax: 600,  bonusStep: 5 },
+    hard:   { label: "Hard",   clues: 26, points: 30, mistakePenalty: 15, hintPenalty: 45, bonusMax: 1000, bonusStep: 5 }
+  };
+  var LS_SCORES = "sudoku_highscores_v1";
+  var LS_GAME = "sudoku_current_v1";
+
+  /* ---------------- Storage (this device only) ---------------- */
+  function loadJSON(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      if (!raw) return fallback;
+      var val = JSON.parse(raw);
+      return val === null ? fallback : val;
+    } catch (e) { return fallback; }
+  }
+  function saveJSON(key, val) {
+    try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+  function removeKey(key) {
+    try { window.localStorage.removeItem(key); } catch (e) {}
+  }
+
+  var highScores = loadJSON(LS_SCORES, {});
+  ["easy", "medium", "hard"].forEach(function (d) {
+    if (!highScores[d]) highScores[d] = { best: 0, bestTime: 0, won: 0 };
+  });
+
+  /* ---------------- Puzzle generation ---------------- */
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function candidates(grid, idx) {
+    var r = Math.floor(idx / 9), c = idx % 9, used = {}, i, v;
+    for (i = 0; i < 9; i++) {
+      v = grid[r * 9 + i]; if (v) used[v] = 1;
+      v = grid[i * 9 + c]; if (v) used[v] = 1;
+    }
+    var br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+    for (var dr = 0; dr < 3; dr++) for (var dc = 0; dc < 3; dc++) {
+      v = grid[(br + dr) * 9 + (bc + dc)]; if (v) used[v] = 1;
+    }
+    var out = [];
+    for (i = 1; i <= 9; i++) if (!used[i]) out.push(i);
+    return out;
+  }
+  function fillGrid(grid) {
+    var idx = -1;
+    for (var i = 0; i < 81; i++) if (!grid[i]) { idx = i; break; }
+    if (idx === -1) return true;
+    var opts = shuffle(candidates(grid, idx));
+    for (var k = 0; k < opts.length; k++) {
+      grid[idx] = opts[k];
+      if (fillGrid(grid)) return true;
+      grid[idx] = 0;
+    }
+    return false;
+  }
+  /* Count solutions, stopping at limit. Picks the most constrained cell. */
+  function countSolutions(grid, limit) {
+    var bestIdx = -1, bestOpts = null;
+    for (var i = 0; i < 81; i++) {
+      if (!grid[i]) {
+        var opts = candidates(grid, i);
+        if (opts.length === 0) return 0;
+        if (bestOpts === null || opts.length < bestOpts.length) {
+          bestIdx = i; bestOpts = opts;
+          if (opts.length === 1) break;
+        }
+      }
+    }
+    if (bestIdx === -1) return 1;
+    var total = 0;
+    for (var k = 0; k < bestOpts.length; k++) {
+      grid[bestIdx] = bestOpts[k];
+      total += countSolutions(grid, limit - total);
+      grid[bestIdx] = 0;
+      if (total >= limit) return total;
+    }
+    return total;
+  }
+  function generatePuzzle(targetClues) {
+    var best = null;
+    for (var attempt = 0; attempt < 4; attempt++) {
+      var solution = [];
+      for (var i = 0; i < 81; i++) solution.push(0);
+      fillGrid(solution);
+      var puzzle = solution.slice();
+      var clues = 81;
+      var order = shuffle((function () { var a = []; for (var n = 0; n < 81; n++) a.push(n); return a; })());
+      var progress = true;
+      while (clues > targetClues && progress) {
+        progress = false;
+        for (var o = 0; o < order.length && clues > targetClues; o++) {
+          var idx = order[o];
+          if (!puzzle[idx]) continue;
+          var saved = puzzle[idx];
+          puzzle[idx] = 0;
+          if (countSolutions(puzzle.slice(), 2) === 1) {
+            clues--; progress = true;
+          } else {
+            puzzle[idx] = saved;
+          }
+        }
+      }
+      if (!best || clues < best.clues) best = { puzzle: puzzle, solution: solution, clues: clues };
+      if (clues <= targetClues + 2) break;
+    }
+    return best;
+  }
+
+  /* ---------------- Game state ---------------- */
+  var game = null;
+  var selected = -1;
+  var notesMode = false;
+  var undoStack = [];
+  var timerId = null;
+  var lastTick = 0;
+  var finished = false;
+
+  function emptyNotes() {
+    var n = [];
+    for (var i = 0; i < 81; i++) n.push([]);
+    return n;
+  }
+  function newGame(difficulty) {
+    var gen = generatePuzzle(LEVELS[difficulty].clues);
+    game = {
+      difficulty: difficulty,
+      puzzle: gen.puzzle,
+      solution: gen.solution,
+      board: gen.puzzle.slice(),
+      notes: emptyNotes(),
+      scored: (function () { var a = []; for (var i = 0; i < 81; i++) a.push(false); return a; })(),
+      mistakes: 0,
+      hints: 0,
+      score: 0,
+      elapsed: 0
+    };
+    selected = -1;
+    notesMode = false;
+    undoStack = [];
+    finished = false;
+    saveGame();
+  }
+  function saveGame() {
+    if (game && !finished) saveJSON(LS_GAME, game);
+  }
+  function loadSavedGame() {
+    var saved = loadJSON(LS_GAME, null);
+    if (!saved || !saved.puzzle || !saved.solution || !saved.board || !LEVELS[saved.difficulty]) return null;
+    if (!saved.notes) saved.notes = emptyNotes();
+    if (!saved.scored) saved.scored = (function () { var a = []; for (var i = 0; i < 81; i++) a.push(false); return a; })();
+    if (typeof saved.elapsed !== "number") saved.elapsed = 0;
+    if (typeof saved.score !== "number") saved.score = 0;
+    if (typeof saved.mistakes !== "number") saved.mistakes = 0;
+    if (typeof saved.hints !== "number") saved.hints = 0;
+    return saved;
+  }
+
+  /* ---------------- DOM helpers ---------------- */
+  function $(id) { return document.getElementById(id); }
+  var screens = { menu: $("screen-menu"), scores: $("screen-scores"), help: $("screen-help"), game: $("screen-game") };
+  function showScreen(name) {
+    for (var key in screens) {
+      if (Object.prototype.hasOwnProperty.call(screens, key)) {
+        screens[key].className = key === name ? "" : "hidden";
+      }
+    }
+    window.scrollTo(0, 0);
+  }
+  function fmtTime(sec) {
+    sec = Math.floor(sec);
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    var ss = (s < 10 ? "0" : "") + s;
+    if (h > 0) return h + ":" + (m < 10 ? "0" : "") + m + ":" + ss;
+    return m + ":" + ss;
+  }
+  function setMessage(text, kind) {
+    var el = $("message");
+    el.textContent = text || "";
+    el.className = "message" + (kind ? " " + kind : "");
+  }
+
+  /* ---------------- Board + pad DOM ---------------- */
+  var cellEls = [];
+  var padEls = [];
+  function buildBoard() {
+    var board = $("board");
+    board.innerHTML = "";
+    cellEls = [];
+    for (var i = 0; i < 81; i++) {
+      (function (idx) {
+        var r = Math.floor(idx / 9), c = idx % 9;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "gridcell");
+        var cls = "cell";
+        if (c === 2 || c === 5) cls += " br";
+        if (r === 2 || r === 5) cls += " bb";
+        if (c === 8) cls += " last-col";
+        if (r === 8) cls += " last-row";
+        btn.className = cls;
+        btn.setAttribute("data-base", cls);
+        btn.addEventListener("click", function () { selectCell(idx); });
+        board.appendChild(btn);
+        cellEls.push(btn);
+      })(i);
+    }
+  }
+  function buildPad() {
+    var pad = $("pad");
+    pad.innerHTML = "";
+    padEls = [];
+    for (var d = 1; d <= 9; d++) {
+      (function (digit) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pad-btn";
+        btn.setAttribute("aria-label", "Place number " + digit);
+        btn.innerHTML = '<span class="digit">' + digit + '</span><span class="left"></span>';
+        btn.addEventListener("click", function () { enterDigit(digit); });
+        pad.appendChild(btn);
+        padEls.push(btn);
+      })(d);
+    }
+  }
+
+  function isGiven(idx) { return game.puzzle[idx] !== 0; }
+  function isWrong(idx) {
+    return game.board[idx] !== 0 && game.board[idx] !== game.solution[idx];
+  }
+
+  function render() {
+    if (!game) return;
+    var selVal = selected >= 0 ? game.board[selected] : 0;
+    var sr = selected >= 0 ? Math.floor(selected / 9) : -1;
+    var sc = selected >= 0 ? selected % 9 : -1;
+    for (var i = 0; i < 81; i++) {
+      var el = cellEls[i];
+      var r = Math.floor(i / 9), c = i % 9;
+      var cls = el.getAttribute("data-base");
+      if (selected >= 0 && i !== selected) {
+        var peer = r === sr || c === sc ||
+          (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3));
+        if (peer) cls += " peer";
+        if (selVal !== 0 && game.board[i] === selVal) cls += " same";
+      }
+      if (i === selected) cls += " selected";
+      if (!isGiven(i) && game.board[i] !== 0) cls += isWrong(i) ? " wrong" : " user";
+      el.className = cls;
+
+      var val = game.board[i];
+      if (val !== 0) {
+        if (el.getAttribute("data-shown") !== "v" + val) {
+          el.textContent = String(val);
+          el.setAttribute("data-shown", "v" + val);
+        }
+        el.setAttribute("aria-label", "Row " + (r + 1) + " column " + (c + 1) + ": " + val + (isGiven(i) ? " (given)" : ""));
+      } else if (game.notes[i].length) {
+        var key = "n" + game.notes[i].join(",");
+        if (el.getAttribute("data-shown") !== key) {
+          var html = '<span class="notes">';
+          for (var d = 1; d <= 9; d++) {
+            html += "<span>" + (game.notes[i].indexOf(d) !== -1 ? d : "") + "</span>";
+          }
+          html += "</span>";
+          el.innerHTML = html;
+          el.setAttribute("data-shown", key);
+        }
+        el.setAttribute("aria-label", "Row " + (r + 1) + " column " + (c + 1) + ": empty, notes " + game.notes[i].join(" "));
+      } else {
+        if (el.getAttribute("data-shown") !== "") {
+          el.textContent = "";
+          el.setAttribute("data-shown", "");
+        }
+        el.setAttribute("aria-label", "Row " + (r + 1) + " column " + (c + 1) + ": empty");
+      }
+    }
+
+    var placed = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (var j = 0; j < 81; j++) {
+      if (game.board[j] !== 0 && game.board[j] === game.solution[j]) placed[game.board[j]]++;
+    }
+    for (var dgt = 1; dgt <= 9; dgt++) {
+      var left = 9 - placed[dgt];
+      var padBtn = padEls[dgt - 1];
+      padBtn.getElementsByClassName("left")[0].textContent = left > 0 ? left + " left" : "done";
+      padBtn.className = "pad-btn" + (left === 0 ? " done" : "");
+    }
+
+    $("stat-score").textContent = String(game.score);
+    $("stat-time").textContent = fmtTime(game.elapsed);
+    var mist = $("stat-mistakes");
+    mist.textContent = String(game.mistakes);
+    mist.className = "value" + (game.mistakes > 0 ? " bad" : "");
+    $("diff-label").textContent = LEVELS[game.difficulty].label;
+    $("btn-undo").disabled = undoStack.length === 0;
+    var notesBtn = $("btn-notes");
+    notesBtn.textContent = notesMode ? "Notes on" : "Notes off";
+    notesBtn.className = "ctl-btn" + (notesMode ? " on" : "");
+    notesBtn.setAttribute("aria-pressed", notesMode ? "true" : "false");
+  }
+
+  /* ---------------- Moves ---------------- */
+  function snapshot() {
+    undoStack.push({
+      board: game.board.slice(),
+      notes: game.notes.map(function (n) { return n.slice(); }),
+      scored: game.scored.slice(),
+      mistakes: game.mistakes,
+      hints: game.hints,
+      score: game.score
+    });
+    if (undoStack.length > 200) undoStack.shift();
+  }
+  function selectCell(idx) {
+    selected = idx;
+    if (isGiven(idx)) setMessage("That number is given — pick an empty square.", "");
+    else setMessage("", "");
+    render();
+  }
+  function clearPeerNotes(idx, digit) {
+    var r = Math.floor(idx / 9), c = idx % 9;
+    for (var i = 0; i < 81; i++) {
+      var ir = Math.floor(i / 9), ic = i % 9;
+      if (ir === r || ic === c || (Math.floor(ir / 3) === Math.floor(r / 3) && Math.floor(ic / 3) === Math.floor(c / 3))) {
+        var pos = game.notes[i].indexOf(digit);
+        if (pos !== -1) game.notes[i].splice(pos, 1);
+      }
+    }
+  }
+  function checkWin() {
+    for (var i = 0; i < 81; i++) if (game.board[i] !== game.solution[i]) return false;
+    return true;
+  }
+  function afterMove() {
+    render();
+    if (checkWin()) { finishGame(); return; }
+    saveGame();
+  }
+  function enterDigit(digit) {
+    if (!game || finished) return;
+    if (selected < 0) { setMessage("First tap a square on the board.", "warn"); return; }
+    if (isGiven(selected)) { setMessage("That number is given — pick an empty square.", "warn"); return; }
+    var level = LEVELS[game.difficulty];
+
+    if (notesMode) {
+      if (game.board[selected] !== 0) { setMessage("Erase the number first, then add notes.", "warn"); return; }
+      snapshot();
+      var pos = game.notes[selected].indexOf(digit);
+      if (pos === -1) { game.notes[selected].push(digit); game.notes[selected].sort(); }
+      else game.notes[selected].splice(pos, 1);
+      setMessage("", "");
+      afterMove();
+      return;
+    }
+
+    if (game.board[selected] === digit) return;
+    snapshot();
+    game.board[selected] = digit;
+    game.notes[selected] = [];
+    if (digit === game.solution[selected]) {
+      clearPeerNotes(selected, digit);
+      if (!game.scored[selected]) {
+        game.scored[selected] = true;
+        game.score += level.points;
+        setMessage("Correct! +" + level.points + " points.", "good");
+      } else {
+        setMessage("Correct!", "good");
+      }
+    } else {
+      game.mistakes++;
+      game.score = Math.max(0, game.score - level.mistakePenalty);
+      setMessage("That one isn't right — try another number. −" + level.mistakePenalty + " points.", "warn");
+    }
+    afterMove();
+  }
+  function eraseCell() {
+    if (!game || finished) return;
+    if (selected < 0) { setMessage("First tap a square on the board.", "warn"); return; }
+    if (isGiven(selected)) { setMessage("That number is given and cannot be erased.", "warn"); return; }
+    if (game.board[selected] === 0 && game.notes[selected].length === 0) return;
+    snapshot();
+    game.board[selected] = 0;
+    game.notes[selected] = [];
+    setMessage("", "");
+    afterMove();
+  }
+  function undoMove() {
+    if (!game || finished || undoStack.length === 0) return;
+    var s = undoStack.pop();
+    game.board = s.board;
+    game.notes = s.notes;
+    game.scored = s.scored;
+    game.mistakes = s.mistakes;
+    game.hints = s.hints;
+    game.score = s.score;
+    setMessage("Move taken back.", "");
+    afterMove();
+  }
+  function useHint() {
+    if (!game || finished) return;
+    var target = -1;
+    if (selected >= 0 && !isGiven(selected) && game.board[selected] !== game.solution[selected]) {
+      target = selected;
+    } else {
+      var empties = [];
+      for (var i = 0; i < 81; i++) {
+        if (!isGiven(i) && game.board[i] !== game.solution[i]) empties.push(i);
+      }
+      if (!empties.length) return;
+      target = empties[Math.floor(Math.random() * empties.length)];
+    }
+    var level = LEVELS[game.difficulty];
+    snapshot();
+    game.hints++;
+    game.score = Math.max(0, game.score - level.hintPenalty);
+    game.board[target] = game.solution[target];
+    game.notes[target] = [];
+    game.scored[target] = true;
+    clearPeerNotes(target, game.solution[target]);
+    selected = target;
+    setMessage("Hint filled in. −" + level.hintPenalty + " points.", "");
+    afterMove();
+  }
+
+  /* ---------------- Timer ---------------- */
+  function startTimer() {
+    stopTimer();
+    lastTick = new Date().getTime();
+    timerId = window.setInterval(function () {
+      var now = new Date().getTime();
+      if (game && !finished && !screens.game.className) {
+        game.elapsed += (now - lastTick) / 1000;
+        $("stat-time").textContent = fmtTime(game.elapsed);
+        if (Math.floor(game.elapsed) % 5 === 0) saveGame();
+      }
+      lastTick = now;
+    }, 500);
+  }
+  function stopTimer() {
+    if (timerId !== null) { window.clearInterval(timerId); timerId = null; }
+  }
+
+  /* ---------------- Finish ---------------- */
+  function finishGame() {
+    finished = true;
+    stopTimer();
+    var level = LEVELS[game.difficulty];
+    var bonus = Math.max(0, level.bonusMax - Math.floor(game.elapsed / level.bonusStep));
+    var total = game.score + bonus;
+    var record = highScores[game.difficulty];
+    var isBest = total > record.best;
+    record.won = (record.won || 0) + 1;
+    if (isBest) record.best = total;
+    if (!record.bestTime || game.elapsed < record.bestTime) record.bestTime = Math.floor(game.elapsed);
+    saveJSON(LS_SCORES, highScores);
+    removeKey(LS_GAME);
+
+    $("win-sub").textContent = LEVELS[game.difficulty].label + " puzzle complete.";
+    $("win-newbest").className = "new-best" + (isBest ? "" : " hidden");
+    $("win-points").textContent = String(game.score);
+    $("win-bonus").textContent = "+" + bonus;
+    $("win-time").textContent = fmtTime(game.elapsed);
+    $("win-mistakes").textContent = String(game.mistakes);
+    $("win-total").textContent = String(total);
+    $("win-overlay").className = "overlay";
+    render();
+  }
+
+  /* ---------------- Menu ---------------- */
+  var pendingNew = null;
+  var pendingTimer = null;
+  function refreshMenu() {
+    ["easy", "medium", "hard"].forEach(function (d) {
+      var rec = highScores[d];
+      $("best-" + d).textContent = rec.best > 0
+        ? "Best score: " + rec.best + (rec.bestTime ? "  ·  Best time: " + fmtTime(rec.bestTime) : "")
+        : "No score yet — be the first!";
+      $("score-" + d).textContent = rec.best > 0 ? String(rec.best) : "—";
+      $("time-" + d).textContent = rec.bestTime ? fmtTime(rec.bestTime) : "—";
+      $("won-" + d).textContent = String(rec.won || 0);
+    });
+    var saved = loadSavedGame();
+    var cont = $("btn-continue");
+    if (saved) {
+      var filled = 0;
+      for (var i = 0; i < 81; i++) if (saved.board[i] === saved.solution[i]) filled++;
+      $("continue-detail").textContent =
+        LEVELS[saved.difficulty].label + "  ·  Score " + saved.score +
+        "  ·  Time " + fmtTime(saved.elapsed) +
+        "  ·  " + filled + " of 81 squares done";
+      cont.className = "menu-btn primary";
+    } else {
+      cont.className = "menu-btn primary hidden";
+    }
+    clearPending();
+  }
+  function clearPending() {
+    pendingNew = null;
+    if (pendingTimer) { window.clearTimeout(pendingTimer); pendingTimer = null; }
+    var btns = document.querySelectorAll("[data-new]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].className = "menu-btn";
+      var d = btns[i].getAttribute("data-new");
+      btns[i].getElementsByClassName("big")[0].textContent = LEVELS[d].label;
+    }
+  }
+  function startPlaying() {
+    finished = false;
+    showScreen("game");
+    setMessage(selected < 0 ? "Tap a square, then tap a number." : "", "");
+    render();
+    startTimer();
+  }
+  function requestNewGame(difficulty, btn) {
+    var saved = loadSavedGame();
+    if (saved && pendingNew !== difficulty) {
+      clearPending();
+      pendingNew = difficulty;
+      btn.className = "menu-btn confirm";
+      btn.getElementsByClassName("big")[0].textContent = "Start new " + LEVELS[difficulty].label + "?";
+      btn.getElementsByClassName("small")[0].textContent = "Tap again — the unfinished game will be replaced.";
+      pendingTimer = window.setTimeout(function () { refreshMenu(); }, 5000);
+      return;
+    }
+    clearPending();
+    newGame(difficulty);
+    startPlaying();
+  }
+
+  /* ---------------- Wiring ---------------- */
+  buildBoard();
+  buildPad();
+
+  var newBtns = document.querySelectorAll("[data-new]");
+  for (var nb = 0; nb < newBtns.length; nb++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        requestNewGame(btn.getAttribute("data-new"), btn);
+      });
+    })(newBtns[nb]);
+  }
+  $("btn-continue").addEventListener("click", function () {
+    var saved = loadSavedGame();
+    if (!saved) { refreshMenu(); return; }
+    game = saved;
+    selected = -1;
+    notesMode = false;
+    undoStack = [];
+    startPlaying();
+  });
+  $("btn-scores").addEventListener("click", function () { refreshMenu(); showScreen("scores"); });
+  $("btn-help").addEventListener("click", function () { showScreen("help"); });
+  var backBtns = document.querySelectorAll("[data-back]");
+  for (var bb = 0; bb < backBtns.length; bb++) {
+    backBtns[bb].addEventListener("click", function () { refreshMenu(); showScreen("menu"); });
+  }
+  $("btn-menu").addEventListener("click", function () {
+    saveGame();
+    stopTimer();
+    refreshMenu();
+    showScreen("menu");
+  });
+  var newSamePending = false;
+  $("btn-new-same").addEventListener("click", function () {
+    if (!game) return;
+    if (!finished && !newSamePending) {
+      newSamePending = true;
+      this.textContent = "Tap again to restart";
+      var btn = this;
+      window.setTimeout(function () { newSamePending = false; btn.textContent = "New game"; }, 4000);
+      return;
+    }
+    newSamePending = false;
+    this.textContent = "New game";
+    newGame(game.difficulty);
+    startPlaying();
+  });
+  $("btn-notes").addEventListener("click", function () {
+    notesMode = !notesMode;
+    setMessage(notesMode ? "Notes on — tap numbers to pencil them in." : "Notes off.", "");
+    render();
+  });
+  $("btn-erase").addEventListener("click", eraseCell);
+  $("btn-undo").addEventListener("click", undoMove);
+  $("btn-hint").addEventListener("click", useHint);
+  $("btn-win-again").addEventListener("click", function () {
+    $("win-overlay").className = "overlay hidden";
+    newGame(game.difficulty);
+    startPlaying();
+  });
+  $("btn-win-menu").addEventListener("click", function () {
+    $("win-overlay").className = "overlay hidden";
+    refreshMenu();
+    showScreen("menu");
+  });
+  var resetPending = false;
+  $("btn-reset-scores").addEventListener("click", function () {
+    if (!resetPending) {
+      resetPending = true;
+      this.textContent = "Tap again to erase all high scores";
+      this.className = "danger-btn confirm";
+      var btn = this;
+      window.setTimeout(function () {
+        resetPending = false;
+        btn.textContent = "Reset high scores";
+        btn.className = "danger-btn";
+      }, 4000);
+      return;
+    }
+    resetPending = false;
+    this.textContent = "Reset high scores";
+    this.className = "danger-btn";
+    ["easy", "medium", "hard"].forEach(function (d) {
+      highScores[d] = { best: 0, bestTime: 0, won: 0 };
+    });
+    saveJSON(LS_SCORES, highScores);
+    refreshMenu();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (screens.game.className) return;
+    if (!$("win-overlay").className.match(/hidden/)) return;
+    var key = e.key;
+    if (key >= "1" && key <= "9") { enterDigit(parseInt(key, 10)); return; }
+    if (key === "Backspace" || key === "Delete" || key === "0") { eraseCell(); return; }
+    if (key === "n" || key === "N") { $("btn-notes").click(); return; }
+    if (selected < 0) return;
+    var r = Math.floor(selected / 9), c = selected % 9;
+    if (key === "ArrowUp" && r > 0) selectCell(selected - 9);
+    else if (key === "ArrowDown" && r < 8) selectCell(selected + 9);
+    else if (key === "ArrowLeft" && c > 0) selectCell(selected - 1);
+    else if (key === "ArrowRight" && c < 8) selectCell(selected + 1);
+    else return;
+    e.preventDefault();
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) saveGame();
+    lastTick = new Date().getTime();
+  });
+  window.addEventListener("pagehide", saveGame);
+
+  refreshMenu();
+  showScreen("menu");
+})();
+</script>
+</body>
+</html>
