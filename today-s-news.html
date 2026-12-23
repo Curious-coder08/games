@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="or">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ଆଜିର ଖବର — Today's News</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --scale: 1;
+    --bg:#fdf8ee; --card:#ffffff; --ink:#1d1a14; --muted:#5c5546;
+    --line:#e4d9c3; --accent:#9a3412; --btn:#fff3df; --btn-line:#c9a86a;
+    --s1:#9a3412; --s2:#166534; --s3:#1e40af; --s4:#6d28d9;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#171512; --card:#23201b; --ink:#f5efe2; --muted:#c9bfa9;
+      --line:#3d382e; --accent:#fdbA74; --btn:#2c2820; --btn-line:#8a7648;
+      --s1:#fdba74; --s2:#86efac; --s3:#93c5fd; --s4:#c4b5fd; }
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Oriya Sangam MN","Noto Sans Oriya","Kalinga",-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{ max-width:860px; margin:0 auto; padding:14px 16px 40px; }
+  .back{
+    display:inline-flex; align-items:center; min-height:56px;
+    padding:10px 22px; font-size:calc(24px * var(--scale)); font-weight:700;
+    color:var(--ink); background:var(--btn); border:2px solid var(--btn-line);
+    border-radius:16px; text-decoration:none;
+  }
+  .back:active{ transform:scale(.98); }
+  header{ text-align:center; padding:22px 4px 6px; }
+  h1{ margin:0; font-size:calc(52px * var(--scale)); line-height:1.15; }
+  .date{ margin:8px 0 0; font-size:calc(28px * var(--scale)); color:var(--muted); font-weight:600; }
+  .controls{
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    flex-wrap:wrap; margin:20px 0 8px;
+  }
+  .controls .lbl{ font-size:calc(22px * var(--scale)); color:var(--muted); font-weight:600; }
+  .controls button{
+    min-width:64px; min-height:56px; padding:8px 18px; cursor:pointer;
+    font-family:inherit; font-weight:700; color:var(--ink);
+    background:var(--btn); border:2px solid var(--btn-line); border-radius:16px;
+  }
+  .controls button:active{ transform:scale(.97); }
+  #smaller{ font-size:20px; } #normal{ font-size:26px; } #bigger{ font-size:34px; }
+  nav.jump{
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:14px 0 4px;
+  }
+  nav.jump a{
+    display:inline-flex; align-items:center; min-height:52px; padding:8px 20px;
+    font-size:calc(24px * var(--scale)); font-weight:700; text-decoration:none;
+    color:var(--ink); background:var(--card); border:2px solid var(--line); border-radius:999px;
+  }
+  section{ margin-top:34px; }
+  h2{
+    margin:0 0 16px; font-size:calc(40px * var(--scale)); line-height:1.2;
+    padding-bottom:10px; border-bottom:4px solid currentColor;
+  }
+  section:nth-of-type(1) h2{ color:var(--s1); }
+  section:nth-of-type(2) h2{ color:var(--s2); }
+  section:nth-of-type(3) h2{ color:var(--s3); }
+  section:nth-of-type(4) h2{ color:var(--s4); }
+  article{
+    display:flex; gap:16px; background:var(--card); border:1px solid var(--line);
+    border-radius:20px; padding:20px 20px 22px; margin:0 0 16px;
+  }
+  .num{
+    flex:0 0 auto; width:52px; height:52px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; font-weight:800; color:#fff; background:var(--muted);
+    margin-top:4px;
+  }
+  section:nth-of-type(1) .num{ background:var(--s1); }
+  section:nth-of-type(2) .num{ background:var(--s2); }
+  section:nth-of-type(3) .num{ background:var(--s3); }
+  section:nth-of-type(4) .num{ background:var(--s4); }
+  @media (prefers-color-scheme: dark){ .num{ color:#171512; } }
+  h3{ margin:0 0 8px; font-size:calc(30px * var(--scale)); line-height:1.35; }
+  article p{ margin:0; font-size:calc(26px * var(--scale)); line-height:1.65; }
+  footer{ text-align:center; margin-top:36px; }
+  .end{ font-size:calc(24px * var(--scale)); color:var(--muted); margin:0 0 20px; }
+  @media (max-width:560px){
+    h1{ font-size:calc(44px * var(--scale)); }
+    article{ padding:16px; gap:12px; }
+    .num{ width:44px; height:44px; font-size:22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.htm">‹ Main page</a>
+
+  <header>
+    <h1>📰 ଆଜିର ଖବର</h1>
+    <p class="date" id="dateLine"></p>
+  </header>
+
+  <div class="controls" aria-label="ଅକ୍ଷର ଆକାର">
+    <span class="lbl">ଅକ୍ଷର ଆକାର:</span>
+    <button type="button" id="smaller" aria-label="ଛୋଟ ଅକ୍ଷର">ଅ−</button>
+    <button type="button" id="normal" aria-label="ସାଧାରଣ ଅକ୍ଷର">ଅ</button>
+    <button type="button" id="bigger" aria-label="ବଡ଼ ଅକ୍ଷର">ଅ+</button>
+  </div>
+
+  <nav class="jump" id="jump" aria-label="ବିଭାଗ"></nav>
+  <main id="news"></main>
+
+  <footer>
+    <p class="end">— ଆଜିର ଖବର ଶେଷ —</p>
+    <a class="back" href="index.htm">‹ Main page</a>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   DAILY NEWS DATA — replace ONLY this block each day.
+   date: shown at the top, in Odia.
+   sections: 4 sections, 5 items each.
+   Each item: { h: "headline", t: "2-3 lines, simple Odia" }
+   ============================================================ */
+var NEWS_DATA = {
+  date: "ବୁଧବାର, ୨୩ ଡିସେମ୍ବର ୨୦୨୬",
+  sections: [
+    {
+      id: "bhubaneswar",
+      title: "🏙️ ଭୁବନେଶ୍ୱର",
+      items: [
+        { h: "KIIT ଛାତ୍ରୀଙ୍କ ମୃତ୍ୟୁ: ଯୁବକ ଗିରଫ",
+          t: "ଇନଫୋସିଟି ପୋଲିସ ଶିଶୁପାଳଗଡ଼ରୁ ଛାତ୍ରୀଙ୍କ ପୁରୁଷ ବନ୍ଧୁ ମୃତ୍ୟୁଞ୍ଜୟ ସୁନ୍ଦରାୟଙ୍କୁ ଗିରଫ କରିଛନ୍ତି। ତାଙ୍କ ନାମ ଛାତ୍ରୀଙ୍କ ଆତ୍ମହତ୍ୟା ଚିଠିରେ ଥିଲା। ନ୍ୟାୟ ଦାବିରେ କଂଗ୍ରେସ ଛାତ୍ର ସଂଗଠନ KIIT ବାହାରେ ବିକ୍ଷୋଭ କରିଛି।" },
+        { h: "କଟକରେ ଭାରତ–ଶ୍ରୀଲଙ୍କା T20: କଡ଼ା ସୁରକ୍ଷା",
+          t: "ଡିସେମ୍ବର ୨୪ରେ ବାରବାଟୀ ଷ୍ଟାଡିୟମରେ ମ୍ୟାଚ୍ ପାଇଁ ୬୭ ପ୍ଲାଟୁନ୍ ପୋଲିସ ଏବଂ ୨୦୦ ଅଧିକାରୀ ରହିବେ। ଟିକେଟ ପୁଣି ବିକ୍ରି ଅଭିଯୋଗରେ ତିନି ମହିଳାଙ୍କୁ ଗିରଫ କରାଯାଇଛି।" },
+        { h: "କଳିଙ୍ଗ ଲାନ୍ସର୍ସର ଅଧିନାୟକ ସେହି ଆର୍ଥର ଭାନ୍ ଡୋରେନ୍",
+          t: "ହକି ଇଣ୍ଡିଆ ଲିଗ୍ (HIL) ୨୦୨୬–୨୭ ପାଇଁ କଳିଙ୍ଗ ଲାନ୍ସର୍ସ ଆର୍ଥର ଭାନ୍ ଡୋରେନ୍‌ଙ୍କୁ ହିଁ ଅଧିନାୟକ ରଖିଛି। ଦଳଟି ଗତ ଥରର ଚାମ୍ପିୟନ୍, ତେଣୁ ଏଥର ଖେତାବ ରକ୍ଷା କରିବାକୁ ଖେଳିବ।" },
+        { h: "OTET ଆବେଦନରେ ପରୀକ୍ଷାର୍ଥୀଙ୍କ ଅସୁବିଧା",
+          t: "ଭୁବନେଶ୍ୱରରେ OTET ଆବେଦନକାରୀମାନେ ଅଭିଯୋଗ କରିଛନ୍ତି ଯେ ୱେବସାଇଟ୍ ଶେଷ ବର୍ଷର ନମ୍ବର ମାଗୁଛି, ଯାହା ସେମାନଙ୍କ ପାଖରେ ଏପର୍ଯ୍ୟନ୍ତ ନାହିଁ। ପଞ୍ଜୀକରଣରେ ଭୁଲ ଦେଖାଉଥିବାରୁ ଅନେକେ ଚିନ୍ତାରେ ଅଛନ୍ତି।" },
+        { h: "ଯୌତୁକ ଅଭିଯୋଗରେ ଯୁବକ ଗିରଫ",
+          t: "ଜଣେ ମହିଳା ଅଭିଯୋଗ କରିଛନ୍ତି ଯେ ତାଙ୍କ ନାମରେ ଜମି ଯୌତୁକ ଭାବେ ମଗାଯାଇ ବିବାହ ଭାଙ୍ଗିଦିଆଗଲା। ଏହି ଅଭିଯୋଗ ପରେ ପୋଲିସ ଯୁବକଙ୍କୁ ଗିରଫ କରିଛନ୍ତି। ଅଭିଯୋଗ ଏପର୍ଯ୍ୟନ୍ତ ଅଦାଲତରେ ପ୍ରମାଣିତ ହୋଇନାହିଁ।" }
+      ]
+    },
+    {
+      id: "odisha",
+      title: "🌾 ଓଡ଼ିଶା",
+      items: [
+        { h: "କନ୍ଧମାଳରେ ଜେନେରେଟର ଧୂଆଁରେ ୯ ଶ୍ରମିକଙ୍କ ମୃତ୍ୟୁ",
+          t: "ସାରଙ୍ଗଡ଼ାରେ ଜେନେରେଟର ଧୂଆଁରେ ଶ୍ୱାସରୁଦ୍ଧ ହୋଇ ନୟାଗଡ଼ର ୯ ଜଣ ଶ୍ରମିକଙ୍କ ମୃତ୍ୟୁ ହୋଇଛି। ମୁଖ୍ୟମନ୍ତ୍ରୀ ମୋହନ ମାଝୀ ପ୍ରତ୍ୟେକ ପରିବାରକୁ ୪ ଲକ୍ଷ ଟଙ୍କା ସାହାଯ୍ୟ ଘୋଷଣା କରିଛନ୍ତି। RDC ସ୍ତରରେ ତଦନ୍ତ ପାଇଁ ମଧ୍ୟ ନିର୍ଦ୍ଦେଶ ଦେଇଛନ୍ତି।" },
+        { h: "୩୭ଟି ନୂଆ ବିନିଯୋଗ ପ୍ରସ୍ତାବକୁ ଅନୁମୋଦନ",
+          t: "ଓଡ଼ିଶା ୮୪,୬୧୪ କୋଟି ଟଙ୍କାର ୩୭ଟି ବିନିଯୋଗ ପ୍ରସ୍ତାବକୁ ଅନୁମୋଦନ ଦେଇଛି, ଯେଉଁଥିରେ ପ୍ରାୟ ୩୯,୦୯୫ ଚାକିରି ହେବ। ଶକ୍ତି ଏବଂ ଧାତୁ କ୍ଷେତ୍ରରେ ସବୁଠୁ ବଡ଼ ବିନିଯୋଗ ହେବ। ୯,୦୦୦ କୋଟି ଟଙ୍କାର AI ଡାଟା ସେଣ୍ଟର ମଧ୍ୟ ଏଥିରେ ଅଛି।" },
+        { h: "କେନ୍ଦ୍ରାପଡ଼ାରେ ବଡ଼ ଜାହାଜ ତିଆରି କେନ୍ଦ୍ର",
+          t: "ପାରାଦ୍ୱୀପ ପାଖ କେନ୍ଦ୍ରାପଡ଼ାରେ ୨୪,୭୦୦ କୋଟି ଟଙ୍କାର ଜାହାଜ ତିଆରି କେନ୍ଦ୍ର ପାଇଁ କେନ୍ଦ୍ର ସରକାର ସିଦ୍ଧାନ୍ତଗତ ଅନୁମୋଦନ ଦେଇଛନ୍ତି।" },
+        { h: "ପ୍ରଧାନମନ୍ତ୍ରୀ ଆବାସ ଯୋଜନା: ଯାଞ୍ଚ ଶୀଘ୍ର ଶେଷ",
+          t: "ଲାଭାର୍ଥୀଙ୍କ ଯାଞ୍ଚ ଦୁଇ ସପ୍ତାହ ଭିତରେ ଶେଷ ହେବ ଏବଂ ଜାନୁଆରୀ ମଝିରୁ ଘର ମଞ୍ଜୁରୀ ଆରମ୍ଭ ହେବ। ୨୦୨୬–୨୭ ବର୍ଷ ପାଇଁ କେନ୍ଦ୍ର ସରକାର ୫ ଲକ୍ଷ ଘର ମଞ୍ଜୁର କରିଛନ୍ତି।" },
+        { h: "ଥଣ୍ଡା ଜାରି, ଘନ କୁହୁଡ଼ି ସତର୍କତା",
+          t: "ରାଜ୍ୟରେ ଥଣ୍ଡା ଜାରି ରହିଛି। ପାଣିପାଗ ବିଭାଗ (IMD) ସୁନ୍ଦରଗଡ଼, ଝାରସୁଗୁଡ଼ା ଏବଂ କୋରାପୁଟ ଜିଲ୍ଲା ପାଇଁ ଘନ କୁହୁଡ଼ି ସତର୍କତା ଦେଇଛି।" }
+      ]
+    },
+    {
+      id: "india",
+      title: "🇮🇳 ଭାରତ",
+      items: [
+        { h: "ସୁପ୍ରିମକୋର୍ଟରେ ଏବେ ପୂର୍ଣ୍ଣ ୩୮ ବିଚାରପତି",
+          t: "ବିଚାରପତି ଅଶ୍ୱିନୀ କୁମାର ମିଶ୍ର ଏବଂ କେ. ଏମ୍. ନଟରାଜ ଶପଥ ନେଇଛନ୍ତି। ଏହା ସହ ସୁପ୍ରିମକୋର୍ଟରେ ବିଚାରପତିଙ୍କ ସଂଖ୍ୟା ପୂର୍ଣ୍ଣ ୩୮ ହେଲା।" },
+        { h: "GST ସଂଶୋଧନ: ତିନି ବିଲ୍ ଲୋକସଭାରେ",
+          t: "ସଂସଦର ଶୀତକାଳୀନ ଅଧିବେଶନରେ ତିନିଟି GST ସଂଶୋଧନ ବିଲ୍ ଲୋକସଭାରେ ଉପସ୍ଥାପନ ହୋଇଛି। ଗିରଫ କରିବା କ୍ଷମତା ଉଠାଇଦେବା ଏବଂ ମକଦ୍ଦମା ପାଇଁ ସୀମା ୧ କୋଟିରୁ ୫ କୋଟି ଟଙ୍କା କରିବା ଏଥିରେ ଅଛି।" },
+        { h: "ଚିନାକୁରି କୋଇଲା ଖଣି ବିସ୍ଫୋରଣ: ଉଦ୍ଧାର ଜାରି",
+          t: "ଆସାନସୋଲ ପାଖ ଚିନାକୁରି କୋଇଲା ଖଣିରେ ବିସ୍ଫୋରଣ ପରେ ଉଦ୍ଧାର କାମ ଚାଲିଛି। ପାଣି ଭରା ସୁଡ଼ଙ୍ଗରୁ ଡୁବୁରୀମାନେ ଫେରିଆସିଛନ୍ତି। କିଛି ଖଣି ଶ୍ରମିକ ଏପର୍ଯ୍ୟନ୍ତ ନିଖୋଜ ଅଛନ୍ତି।" },
+        { h: "ଶେୟାର ବଜାର ତୃତୀୟ ଦିନ ଖସିଲା",
+          t: "ବଜାର ଲଗାତାର ତୃତୀୟ ଦିନ ତଳକୁ ଗଲା। ସକାଳ ମଝି ସୁଦ୍ଧା ସେନସେକ୍ସ ପ୍ରାୟ ୪୩୨ ପଏଣ୍ଟ ଖସିଥିଲା। ନିଫ୍ଟି ମଧ୍ୟ ତଳେ ଥିଲା।" },
+        { h: "ଦିଲ୍ଲୀରେ କୁହୁଡ଼ି: ୧୫୩ ବିମାନ ବିଳମ୍ବ",
+          t: "ଘନ କୁହୁଡ଼ି ଯୋଗୁଁ ଦିଲ୍ଲୀ ବିମାନବନ୍ଦରରେ କେବଳ ଗୋଟିଏ ରନୱେରୁ ବିମାନ ଉଡ଼ୁଥିଲା। ସକାଳ ସୁଦ୍ଧା ୧୫୩ଟି ବିମାନ ବିଳମ୍ବ ହେଲା ଏବଂ ୨୩ଟି ବାତିଲ ହେଲା।" }
+      ]
+    },
+    {
+      id: "world",
+      title: "🌍 ବିଶ୍ୱ",
+      items: [
+        { h: "ଟ୍ରମ୍ପ–ଇସ୍ରାଏଲ ପ୍ରଧାନମନ୍ତ୍ରୀ ସାକ୍ଷାତ",
+          t: "ଆମେରିକା ରାଷ୍ଟ୍ରପତି ଟ୍ରମ୍ପ ଫ୍ଲୋରିଡାରେ ଇସ୍ରାଏଲ ପ୍ରଧାନମନ୍ତ୍ରୀ ଗାଡ଼ି ଆଇଜେନକୋଟଙ୍କୁ ଭେଟିଛନ୍ତି। ଇରାନ ବିରୁଦ୍ଧରେ ତୁରନ୍ତ ନୂଆ ସାମରିକ କାର୍ଯ୍ୟାନୁଷ୍ଠାନର ଯୋଜନା ନାହିଁ ବୋଲି ସେ କହିଛନ୍ତି।" },
+        { h: "ଅଭିନେତା କ୍ଲିଣ୍ଟ ଇଷ୍ଟଉଡ୍‌ଙ୍କ ଦେହାନ୍ତ",
+          t: "ପ୍ରସିଦ୍ଧ ଆମେରିକୀୟ ଅଭିନେତା କ୍ଲିଣ୍ଟ ଇଷ୍ଟଉଡ୍ ୯୬ ବର୍ଷ ବୟସରେ ଦେହାନ୍ତ ହୋଇଛନ୍ତି। କାଲିଫର୍ନିଆର କାର୍ମେଲରେ ଥିବା ତାଙ୍କ ଘରେ ସେ ଶେଷ ନିଶ୍ୱାସ ତ୍ୟାଗ କରିଛନ୍ତି।" },
+        { h: "ପେରୁରେ ଭୂସ୍ଖଳନ: ଅତିକମରେ ୨୩ ମୃତ",
+          t: "ପେରୁର ପୁନୋ ଅଞ୍ଚଳରେ ଭୂସ୍ଖଳନରେ ଅତିକମରେ ୨୩ ଜଣଙ୍କ ମୃତ୍ୟୁ ହୋଇଛି।" },
+        { h: "ରୁଷିଆର ଆକ୍ରମଣରେ ୭ ମୃତ",
+          t: "ରୁଷିଆ କିଭ୍ ଏବଂ ଜାପୋରିଜିଆ ଉପରେ ଆକ୍ରମଣ କରିବାରୁ ୭ ଜଣଙ୍କ ମୃତ୍ୟୁ ହୋଇଛି। ୟୁକ୍ରେନ ନିଜେ ତିଆରି କରିଥିବା ବାଲିଷ୍ଟିକ୍ କ୍ଷେପଣାସ୍ତ୍ର ଛାଡ଼ିଛି।" },
+        { h: "ଚୀନ ପାଇଁ ଚିପ୍ ରପ୍ତାନିରେ କଡ଼ାକଡ଼ି",
+          t: "ଚୀନକୁ ଚିପ୍ ରପ୍ତାନି ଉପରେ ଅଧିକ କଡ଼ାକଡ଼ି ପାଇଁ ଆମେରିକା କଂଗ୍ରେସ ବିଲ୍ ପାସ୍ କରିଛି। ରାଷ୍ଟ୍ରପତି ଟ୍ରମ୍ପ ଏପର୍ଯ୍ୟନ୍ତ ଏଥିରେ ଦସ୍ତଖତ କରିବା ବିଷୟରେ ପ୍ରତିଶ୍ରୁତି ଦେଇନାହାନ୍ତି।" }
+      ]
+    }
+  ]
+};
+/* ================= END DAILY NEWS DATA ================= */
+
+(function(){
+  var ODISHA_DIGITS = ["୦","୧","୨","୩","୪","୫","୬","୭","୮","୯"];
+  function odiaNum(n){
+    return String(n).split("").map(function(c){
+      var d = parseInt(c,10);
+      return isNaN(d) ? c : ODISHA_DIGITS[d];
+    }).join("");
+  }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  document.getElementById("dateLine").textContent = NEWS_DATA.date;
+
+  var jump = document.getElementById("jump");
+  var main = document.getElementById("news");
+
+  NEWS_DATA.sections.forEach(function(sec){
+    var a = el("a", null, sec.title);
+    a.href = "#" + sec.id;
+    jump.appendChild(a);
+
+    var section = el("section");
+    section.id = sec.id;
+    section.appendChild(el("h2", null, sec.title));
+
+    sec.items.forEach(function(item, i){
+      var art = el("article");
+      art.appendChild(el("div", "num", odiaNum(i + 1)));
+      var body = el("div");
+      body.appendChild(el("h3", null, item.h));
+      body.appendChild(el("p", null, item.t));
+      art.appendChild(body);
+      section.appendChild(art);
+    });
+
+    main.appendChild(section);
+  });
+
+  var scale = 1;
+  function applyScale(){
+    document.documentElement.style.setProperty("--scale", scale);
+  }
+  document.getElementById("smaller").addEventListener("click", function(){
+    scale = Math.max(0.85, Math.round((scale - 0.15) * 100) / 100);
+    applyScale();
+  });
+  document.getElementById("normal").addEventListener("click", function(){
+    scale = 1; applyScale();
+  });
+  document.getElementById("bigger").addEventListener("click", function(){
+    scale = Math.min(1.6, Math.round((scale + 0.15) * 100) / 100);
+    applyScale();
+  });
+})();
+</script>
+</body>
+</html>
