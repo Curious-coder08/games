@@ -60,7 +60,7 @@
   }
   button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
   button:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
-  .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 40px; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 12px 16px 16px; }
   .hidden { display: none !important; }
   .main-page-row { max-width: 640px; margin: 0 auto 16px; }
   .main-page-row.menu-row-wrap { max-width: 560px; }
@@ -72,6 +72,9 @@
   }
   .main-page-link:active { background: var(--peer); }
   .main-page-link:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
+  /* Game screen is scaled to ~95% and height-fitted so it fits one iPad screen */
+  #screen-game .main-page-row { max-width: 608px; margin-bottom: 8px; }
+  #screen-game .main-page-link { min-height: 48px; font-size: 22px; padding: 10px 20px; border-radius: 14px; }
 
   /* ---------- Menu ---------- */
   .menu-title { font-size: 56px; font-weight: 800; text-align: center; margin: 18px 0 4px; letter-spacing: 1px; }
@@ -121,38 +124,47 @@
   .topbar {
     display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
     -webkit-justify-content: space-between; justify-content: space-between;
-    max-width: 640px; margin: 0 auto 10px;
+    max-width: 608px; margin: 0 auto 8px;
   }
   .menu-link {
-    font-size: 22px; font-weight: 700; padding: 12px 20px; min-height: 56px;
+    font-size: 20px; font-weight: 700; padding: 8px 18px; min-height: 48px;
     border-radius: 14px; border: 3px solid var(--btn-border);
     background: var(--btn); color: var(--ink);
   }
-  .diff-label { font-size: 26px; font-weight: 800; }
+  .diff-label { font-size: 24px; font-weight: 800; }
   .stats {
-    display: -webkit-flex; display: flex; max-width: 640px; margin: 0 auto 12px;
+    display: -webkit-flex; display: flex; max-width: 608px; margin: 0 auto 8px;
     background: var(--panel); border: 3px solid var(--btn-border); border-radius: 16px;
-    padding: 10px 6px; text-align: center;
+    padding: 6px; text-align: center;
   }
   .stat { -webkit-flex: 1; flex: 1; }
-  .stat .label { display: block; font-size: 16px; color: var(--muted); font-weight: 600; }
-  .stat .value { display: block; font-size: 30px; font-weight: 800; line-height: 1.2; }
+  .stat .label { display: block; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .stat .value { display: block; font-size: 26px; font-weight: 800; line-height: 1.2; }
   .stat .value.bad { color: var(--wrong); }
 
-  .board-box { max-width: 640px; margin: 0 auto; }
+  .board-box {
+    margin: 0 auto;
+    width: 94vw; max-width: 608px;
+    /* 608px = 95% of 640px; also capped by screen height so the whole
+       game (link, stats, board, pad, tools) fits without scrolling.
+       ~402px is the height of everything around the board in portrait. */
+    width: max(280px, min(608px, 94vw, calc(100vh - 402px)));
+    width: max(280px, min(608px, 94vw, calc(100dvh - 402px)));
+  }
   .board {
     display: grid;
     grid-template-columns: repeat(9, 1fr);
     grid-template-rows: repeat(9, 1fr);
     width: 100%;
     height: 94vw;
-    max-height: 640px;
+    max-height: 608px;
+    height: max(280px, min(608px, 94vw, calc(100vh - 402px)));
+    height: max(280px, min(608px, 94vw, calc(100dvh - 402px)));
     background: var(--panel);
     border: 4px solid var(--thick);
     border-radius: 6px;
     overflow: hidden;
   }
-  @media (min-width: 700px) { .board { height: 640px; } }
   .cell {
     position: relative;
     border: 0;
@@ -161,7 +173,7 @@
     background: var(--panel);
     color: var(--ink);
     padding: 0; margin: 0;
-    font-size: 34px; font-weight: 700; line-height: 1;
+    font-size: 32px; font-weight: 700; line-height: 1;
     min-height: 0;
   }
   @media (max-width: 480px) { .cell { font-size: 26px; } }
@@ -189,18 +201,18 @@
   @media (max-width: 480px) { .cell .notes span { font-size: 11px; } }
 
   .message {
-    max-width: 640px; margin: 12px auto 0; min-height: 30px;
-    font-size: 20px; text-align: center; color: var(--muted); font-weight: 600;
+    max-width: 608px; margin: 6px auto 0; min-height: 24px;
+    font-size: 18px; text-align: center; color: var(--muted); font-weight: 600;
   }
   .message.warn { color: var(--wrong); }
   .message.good { color: var(--good); }
 
   .controls {
-    display: -webkit-flex; display: flex; max-width: 640px; margin: 10px auto 0;
+    display: -webkit-flex; display: flex; max-width: 608px; margin: 6px auto 0;
   }
   .ctl-btn {
     -webkit-flex: 1; flex: 1; margin-right: 10px;
-    font-size: 21px; font-weight: 700; padding: 14px 4px; min-height: 68px;
+    font-size: 20px; font-weight: 700; padding: 10px 4px; min-height: 60px;
     border-radius: 14px; border: 3px solid var(--btn-border);
     background: var(--btn); color: var(--ink);
   }
@@ -210,18 +222,18 @@
   .ctl-btn:disabled { opacity: 0.4; }
 
   .pad {
-    display: -webkit-flex; display: flex; max-width: 640px; margin: 14px auto 0;
+    display: -webkit-flex; display: flex; max-width: 608px; margin: 8px auto 0;
   }
   .pad-btn {
     -webkit-flex: 1; flex: 1; margin-right: 8px;
     background: var(--btn); color: var(--accent);
     border: 3px solid var(--btn-border); border-radius: 14px;
-    padding: 8px 0 6px; min-height: 84px;
+    padding: 6px 0 4px; min-height: 76px;
   }
   .pad-btn:last-child { margin-right: 0; }
   .pad-btn:active { background: var(--peer); }
-  .pad-btn .digit { display: block; font-size: 40px; font-weight: 800; line-height: 1.1; }
-  .pad-btn .left { display: block; font-size: 16px; font-weight: 700; color: var(--muted); }
+  .pad-btn .digit { display: block; font-size: 36px; font-weight: 800; line-height: 1.1; }
+  .pad-btn .left { display: block; font-size: 15px; font-weight: 700; color: var(--muted); }
   .pad-btn.done { opacity: 0.35; }
   @media (max-width: 480px) {
     .pad-btn { min-height: 72px; margin-right: 5px; border-width: 2px; }
@@ -231,19 +243,33 @@
     .stat .value { font-size: 24px; }
   }
 
-  /* Landscape iPad / desktop: board left, controls right */
+  /* Landscape iPad / desktop: board left, controls right.
+     Board is capped by screen height here too (~178px of chrome above/below
+     it) so the whole game fits one landscape screen without scrolling. */
   @media (min-width: 980px) and (orientation: landscape) {
     .game-layout { display: -webkit-flex; display: flex; -webkit-align-items: flex-start; align-items: flex-start; -webkit-justify-content: center; justify-content: center; }
-    .game-left { width: 640px; -webkit-flex: none; flex: none; }
-    .game-right { width: 300px; margin-left: 28px; padding-top: 8px; }
-    .game-right .stats { -webkit-flex-direction: column; flex-direction: column; }
-    .game-right .stat { padding: 6px 0; }
-    .game-right .controls { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
-    .game-right .ctl-btn { -webkit-flex: 1 1 40%; flex: 1 1 40%; margin: 0 8px 10px 0; }
-    .game-right .pad { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
-    .game-right .pad-btn { -webkit-flex: 1 1 28%; flex: 1 1 28%; margin: 0 8px 10px 0; min-height: 92px; }
-    .topbar { max-width: 968px; }
-    #screen-game .main-page-row { max-width: 968px; }
+    .game-left {
+      -webkit-flex: none; flex: none;
+      width: 608px;
+      width: max(280px, min(608px, calc(100vh - 178px)));
+      width: max(280px, min(608px, calc(100dvh - 178px)));
+    }
+    .game-left .board-box { width: 100%; max-width: none; }
+    .game-left .board {
+      height: 608px; max-height: none;
+      height: max(280px, min(608px, calc(100vh - 178px)));
+      height: max(280px, min(608px, calc(100dvh - 178px)));
+    }
+    .game-right { width: 285px; margin-left: 20px; padding-top: 0; }
+    .game-right .stats { -webkit-flex-direction: column; flex-direction: column; padding: 4px 6px; margin-bottom: 8px; }
+    .game-right .stat { padding: 2px 0; }
+    .game-right .controls { -webkit-flex-wrap: wrap; flex-wrap: wrap; margin-top: 0; }
+    .game-right .ctl-btn { -webkit-flex: 1 1 40%; flex: 1 1 40%; margin: 0 8px 8px 0; min-height: 52px; }
+    .game-right .pad { -webkit-flex-wrap: wrap; flex-wrap: wrap; margin-top: 0; }
+    .game-right .pad-btn { -webkit-flex: 1 1 28%; flex: 1 1 28%; margin: 0 8px 8px 0; min-height: 70px; }
+    .game-right .pad-btn .digit { font-size: 34px; }
+    .topbar { max-width: 913px; }
+    #screen-game .main-page-row { max-width: 913px; }
   }
 
   /* ---------- Win overlay ---------- */
