@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="or">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>ଆଜିର କବିତା — Odia Poem</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: #1a1207;
+    font-family: "Oriya MN", "Kalinga", "Noto Sans Oriya", "Nirmala UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 18px 20px 48px; }
+
+  /* Return link — large, easy to tap */
+  .home {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: #5b1a1a;
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 18px 16px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+  }
+  .home:active { background: #7a2424; }
+  .home small { display: block; font-size: 19px; font-weight: 400; margin-top: 2px; }
+
+  .date {
+    text-align: center;
+    font-size: 27px;
+    font-weight: 700;
+    color: #5b1a1a;
+    margin: 0 0 6px;
+    line-height: 1.5;
+  }
+  .today-label {
+    text-align: center;
+    font-size: 24px;
+    color: #444444;
+    margin: 0 0 20px;
+    line-height: 1.5;
+  }
+  .today-label b { color: #1a1207; }
+
+  .card {
+    border: 3px solid #5b1a1a;
+    border-radius: 20px;
+    padding: 34px 30px 30px;
+    background: #fffdf5;
+  }
+  .ornament {
+    text-align: center;
+    color: #b7791f;
+    font-size: 26px;
+    letter-spacing: 10px;
+    margin: 0 0 14px;
+    line-height: 1;
+  }
+  h1 {
+    text-align: center;
+    font-size: 44px;
+    line-height: 1.35;
+    margin: 0 0 8px;
+    color: #1a1207;
+  }
+  .poet {
+    text-align: center;
+    font-size: 27px;
+    line-height: 1.5;
+    color: #5b1a1a;
+    font-weight: 700;
+    margin: 0 0 26px;
+  }
+  .poem {
+    text-align: center;
+    font-size: 36px;
+    line-height: 2.0;
+    margin: 0;
+    white-space: pre-line;
+  }
+  .rule {
+    border: 0;
+    border-top: 3px solid #e3c878;
+    margin: 32px auto 24px;
+    width: 55%;
+  }
+  .meaning-head {
+    font-size: 27px;
+    font-weight: 700;
+    color: #5b1a1a;
+    margin: 0 0 10px;
+    line-height: 1.5;
+  }
+  .meaning {
+    font-size: 28px;
+    line-height: 1.85;
+    margin: 0;
+  }
+  .count {
+    text-align: center;
+    font-size: 21px;
+    color: #555555;
+    margin: 20px 0 0;
+    line-height: 1.5;
+  }
+
+  .nav { margin-top: 26px; }
+  .nav-row { overflow: hidden; }
+  .nav button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 3px solid #5b1a1a;
+    background: #ffffff;
+    color: #5b1a1a;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.35;
+    padding: 18px 10px;
+    border-radius: 16px;
+    min-height: 72px;
+    width: 48%;
+  }
+  .nav button:active { background: #f3e2c7; }
+  #prevBtn { float: left; }
+  #nextBtn { float: right; }
+  #todayBtn {
+    display: none;
+    width: 100%;
+    margin-top: 16px;
+    background: #5b1a1a;
+    color: #ffffff;
+  }
+  #todayBtn:active { background: #7a2424; }
+
+  .size-row { text-align: center; margin-top: 26px; }
+  .size-row button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 2px solid #888888;
+    background: #ffffff;
+    color: #1a1207;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 14px 22px;
+    border-radius: 14px;
+    min-height: 64px;
+    margin: 0 6px 10px;
+  }
+  .size-row button:active { background: #eeeeee; }
+
+  .foot {
+    text-align: center;
+    font-size: 23px;
+    line-height: 1.7;
+    color: #444444;
+    margin: 30px 0 0;
+  }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 14px 14px 44px; }
+    .home { font-size: 27px; padding: 16px 12px; }
+    .date { font-size: 24px; }
+    .card { padding: 26px 18px 24px; }
+    h1 { font-size: 36px; }
+    .poet { font-size: 24px; }
+    .poem { font-size: 30px; }
+    .meaning { font-size: 25px; }
+    .meaning-head { font-size: 24px; }
+    .nav button { font-size: 23px; padding: 16px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="home" href="index.htm">&#8249; Main page<small>ମୁଖ୍ୟ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ</small></a>
+
+  <p class="date" id="dateLine"></p>
+  <p class="today-label" id="dayLabel"></p>
+
+  <main class="card" aria-live="polite">
+    <p class="ornament" aria-hidden="true">&#10047; &#10047; &#10047;</p>
+    <h1 id="poemTitle"></h1>
+    <p class="poet" id="poemPoet"></p>
+    <p class="poem" id="poemText"></p>
+    <hr class="rule">
+    <p class="meaning-head">ଅର୍ଥ</p>
+    <p class="meaning" id="poemMeaning"></p>
+    <p class="count" id="poemCount"></p>
+  </main>
+
+  <div class="nav">
+    <div class="nav-row">
+      <button type="button" id="prevBtn">&#8249; ଆଗ ଦିନର<br>କବିତା</button>
+      <button type="button" id="nextBtn">ପର ଦିନର<br>କବିତା &#8250;</button>
+    </div>
+    <button type="button" id="todayBtn">ଆଜିର କବିତାକୁ ଫେରନ୍ତୁ</button>
+  </div>
+
+  <div class="size-row">
+    <button type="button" id="smallerBtn">ଅକ୍ଷର ଛୋଟ</button>
+    <button type="button" id="biggerBtn">ଅକ୍ଷର ବଡ଼</button>
+  </div>
+
+  <p class="foot">ପ୍ରତିଦିନ ଏଠାରେ ଗୋଟିଏ ନୂଆ କବିତା ଆସିବ।<br>ଧୀରେ ଧୀରେ ପଢ଼ନ୍ତୁ, ମନକୁ ଶାନ୍ତି ମିଳୁ।</p>
+
+</div>
+
+<script>
+var POEMS = [
+  { t:"ବନ୍ଦେ ଉତ୍କଳ ଜନନୀ", p:"ଲକ୍ଷ୍ମୀକାନ୍ତ ମହାପାତ୍ର",
+    x:"ବନ୍ଦେ ଉତ୍କଳ ଜନନୀ,\nଚାରୁ ଚନ୍ଦ୍ରକାନ୍ତି ଶୋଭିତ ଭାଳେ।\nନୀଳାଚଳ ଶିରେ ଶୋଭେ ଶିଖିଚୂଳ,\nଜ୍ୟୋତିମଣ୍ଡଳ ମଣି ନୂପୁର ଯୁଗଳ।",
+    m:"କବି ଓଡ଼ିଶା ମା'ଙ୍କୁ ପ୍ରଣାମ କରୁଛନ୍ତି। ନୀଳାଚଳ ଓ ଶ୍ରୀଜଗନ୍ନାଥଙ୍କ ମହିମା ଏ ମାଟିର ଶୋଭା। ନିଜ ଜନ୍ମଭୂମି ପ୍ରତି ଭଲପାଇବା ଏହି ଗୀତର ପ୍ରାଣ।" },
+  { t:"ଜଗତ ଉଦ୍ଧାର ହେଉ", p:"ଭୀମ ଭୋଇ",
+    x:"ପ୍ରାଣୀଙ୍କ ଆରତ ଦୁଃଖ ଅପ୍ରମିତ,\nଦେଖୁ ଦେଖୁ କେବା ସହୁ?\nମୋ ଜୀବନ ପଛେ ନର୍କେ ପଡ଼ିଥାଉ,\nଜଗତ ଉଦ୍ଧାର ହେଉ।",
+    m:"ସମସ୍ତ ପ୍ରାଣୀଙ୍କ ଦୁଃଖ ଦେଖି କବିଙ୍କ ମନ କାନ୍ଦେ। ନିଜ କଷ୍ଟ ସହି ହେଲେ ବି ସାରା ଜଗତର ମଙ୍ଗଳ ହେଉ, ଏହା ହିଁ ତାଙ୍କ ପ୍ରାର୍ଥନା। ଏହା କରୁଣାର ସବୁଠୁ ବଡ଼ କଥା।" },
+  { t:"ଆହେ ନୀଳ ଶଇଳ", p:"ସାଳବେଗ",
+    x:"ଆହେ ନୀଳ ଶଇଳ ପ୍ରବଳ ମତ୍ତ ବାରଣ,\nମୋ ଆରତ ନଳିନୀ ବନକୁ କର ଦଳନ।",
+    m:"ଭକ୍ତ ସାଳବେଗ ଶ୍ରୀଜଗନ୍ନାଥଙ୍କୁ ଡାକୁଛନ୍ତି। ହେ ପ୍ରଭୁ, ମୋ ଦୁଃଖ ଓ ଭୟକୁ ଦୂର କର। ତୁମ ଦୟା ହିଁ ମୋର ଏକମାତ୍ର ଆଶ୍ରୟ।" },
+  { t:"ମିଶୁ ମୋ ଦେହ", p:"ଗୋପବନ୍ଧୁ ଦାସ",
+    x:"ମିଶୁ ମୋ ଦେହ ଏ ଦେଶ ମାଟିରେ,\nଦେଶବାସୀ ଚାଲି ଯାଆନ୍ତୁ ପିଠିରେ।",
+    m:"ଦେଶ ପାଇଁ ନିଜ ଜୀବନ ଦେବାକୁ କବି ପ୍ରସ୍ତୁତ। ମୋ ଦେହ ଏଇ ମାଟିରେ ମିଶିଯାଉ, ଦେଶବାସୀ ଆଗକୁ ବଢ଼ନ୍ତୁ। ଏହା ତ୍ୟାଗ ଓ ଦେଶପ୍ରେମର କଥା।" },
+  { t:"ଚିଲିକା", p:"ରାଧାନାଥ ରାୟ",
+    x:"ନୀଳ ସଲିଳ ଦ୍ରାବିଡ଼ ସଙ୍ଗମେ,\nହେ ଚିଲିକା, ତୁମେ ଶୋଭା ପାଅ।",
+    m:"ଚିଲିକାର ନୀଳ ଜଳ ଦେଖି କବି ମୁଗ୍ଧ ହେଉଛନ୍ତି। ପ୍ରକୃତିର ଏହି ସୁନ୍ଦରତା ଓଡ଼ିଶାର ଗର୍ବ। ଜଳ, ଆକାଶ ଓ ପକ୍ଷୀଙ୍କ ଖେଳ ମନକୁ ଶାନ୍ତି ଦିଏ।" },
+  { t:"ପ୍ରଭାତେ", p:"ମଧୁସୂଦନ ରାଓ",
+    x:"କୁହୁ କୁହୁ କୋଇଲି କୁହେ ମଧୁର ସ୍ୱରେ,\nଉଠ ଉଠ ବାବୁ ବୋଉ ସକାଳୁ ସକାଳେ।",
+    m:"ସକାଳେ କୋଇଲିର ମିଠା ଡାକ ଶୁଣାଯାଏ। କବି ପିଲାମାନଙ୍କୁ ଶୀଘ୍ର ଉଠିବାକୁ କହୁଛନ୍ତି। ସକାଳର ଆଲୁଅ ମନକୁ ନୂଆ ଶକ୍ତି ଦିଏ।" },
+  { t:"ତପସ୍ୱିନୀ", p:"ଗଙ୍ଗାଧର ମେହେର",
+    x:"ବନବାସେ ସୀତା ରହିଲେ ଧୈର୍ଯ୍ୟ ଧରି,\nଦୁଃଖ ମଧ୍ୟରେ ବି ମନ ରହିଲା ସ୍ଥିର।",
+    m:"ସୀତାଙ୍କ ଧୈର୍ଯ୍ୟ ଓ ସହନଶୀଳତାର କଥା ଏଠାରେ ଅଛି। କଷ୍ଟ ଆସିଲେ ବି ମନ ଭାଙ୍ଗିବା ଉଚିତ ନୁହେଁ। ଧୈର୍ଯ୍ୟ ହିଁ ମଣିଷର ବଳ।" },
+  { t:"ଶାରଦ ସକାଳେ", p:"ନନ୍ଦକିଶୋର ବଳ",
+    x:"ଶାରଦ ସକାଳେ ଶିଶିର ଝରେ,\nଶେଫାଳୀ ଫୁଲ ତଳେ ଝରି ପଡ଼େ।",
+    m:"ଶରତ ଋତୁର ସକାଳ ବହୁତ ସୁନ୍ଦର। ଶିଶିର ଓ ଶେଫାଳୀ ଫୁଲର ବାସ୍ନା ମନକୁ ଭଲ ଲାଗେ। ପ୍ରକୃତି ପ୍ରତିଦିନ ଆମକୁ ନୂଆ ଆନନ୍ଦ ଦିଏ।" },
+  { t:"ଶେଫାଳୀ", p:"କୁନ୍ତଳା କୁମାରୀ ସାବତ",
+    x:"ଶେଫାଳୀ ଫୁଲେ ସକାଳ ହସେ,\nଶିଶିର ବୁନ୍ଦା ମୋତି ପରି ଝଲସେ।",
+    m:"ଛୋଟ ଶେଫାଳୀ ଫୁଲ ବି କେତେ ସୁନ୍ଦର! ଶିଶିର ବୁନ୍ଦା ମୋତି ପରି ଚମକେ। ଛୋଟ ଜିନିଷରେ ବି ବଡ଼ ଆନନ୍ଦ ଲୁଚି ରହିଥାଏ।" },
+  { t:"ଉତ୍କଳ ଭୂମି", p:"ଫକୀର ମୋହନ ସେନାପତି",
+    x:"ଉତ୍କଳ ଭୂମି ମୋ ଜନନୀ,\nତୁମ ମାଟି ମୋର ପ୍ରାଣ।",
+    m:"ନିଜ ମାଟି ପ୍ରତି କବିଙ୍କ ଗଭୀର ଭଲପାଇବା ଏଠାରେ ଦେଖାଯାଏ। ଜନ୍ମଭୂମି ମା' ପରି ପୂଜନୀୟା। ତାଙ୍କ ସେବା ହିଁ ଜୀବନର ଧର୍ମ।" },
+  { t:"କାଳିଜାଇ", p:"ଗୋଦାବରୀଶ ମିଶ୍ର",
+    x:"କାଳିଜାଇ ମା', କାଳିଜାଇ,\nଚିଲିକା ବୁକରେ ଅଛୁ ଠିଆ ହୋଇ।",
+    m:"ଚିଲିକା ଭିତରେ ଥିବା କାଳିଜାଇ ମା'ଙ୍କ କଥା କବି କହୁଛନ୍ତି। ନାଉରୀମାନେ ମା'ଙ୍କୁ ସ୍ମରଣ କରି ଜଳରେ ଯାଆନ୍ତି। ଭକ୍ତି ମନକୁ ସାହସ ଦିଏ।" },
+  { t:"କେତେ ଜନମର ପୁଣ୍ୟ ଫଳରେ", p:"ପାରମ୍ପରିକ ଦେଶାତ୍ମବୋଧକ ଗୀତ",
+    x:"କେତେ ଜନମର ପୁଣ୍ୟ ଫଳରେ\nମୋ ଜନମ ଏ ଦେଶେ।\nମୋ ଜନମ ଏ ଦେଶେ,\nମୋ ମରଣ ଏ ଦେଶେ।",
+    m:"ଏଇ ଦେଶରେ ଜନ୍ମ ନେବା ବଡ଼ ସୌଭାଗ୍ୟ। ଏ ମାଟି, ଏ ଭାଷା, ଏ ଲୋକ ଆମର ନିଜର। ଦେଶକୁ ଭଲପାଇବା ଆମ କର୍ତ୍ତବ୍ୟ।" },
+  { t:"କେଡ଼େ ଛନ୍ଦ ଜାଣିଛୁ", p:"ବନମାଳୀ ଦାସ",
+    x:"କେଡ଼େ ଛନ୍ଦ ଜାଣିଛୁ ମୋ କାଳିଆ ସୁନା,\nକେଡ଼େ ଛନ୍ଦ ଜାଣିଛୁ।",
+    m:"ଭକ୍ତ ଶ୍ରୀକୃଷ୍ଣଙ୍କ ଲୀଳା ଦେଖି ହସୁଛନ୍ତି। କାନ୍ହୁ କେତେ ଛଳ ଜାଣିଛନ୍ତି, ତଥାପି ସେ ଭକ୍ତଙ୍କ ପ୍ରାଣ। ଏହା ଭକ୍ତି ଓ ସ୍ନେହର ଗୀତ।" },
+  { t:"ଉଠିଲୁ ଏଡେ ବେଗି", p:"ଗୋପାଳ କୃଷ୍ଣ ପଟ୍ଟନାୟକ",
+    x:"ଉଠିଲୁ ଏଡେ ବେଗି କି ପାଇଁ ଲୋ ସଜନୀ,\nକାଳା କାନ୍ହୁ କୁଞ୍ଜେ ରହି ବଜାଏ ବଂଶୀ।",
+    m:"ସକାଳୁ କାନ୍ହୁଙ୍କ ବଂଶୀ ଶୁଣି ସଖୀ ଉଠିପଡ଼ିଛି। ବଂଶୀର ସ୍ୱର ମନକୁ ଟାଣେ। ଏହା ପୁରୁଣା ଚଉପଦୀ ଗୀତର ମିଠା ଭାବ।" },
+  { t:"କିଶୋର ଚନ୍ଦ୍ରାନନ ଚମ୍ପୁ", p:"କବିସୂର୍ଯ୍ୟ ବଳଦେବ ରଥ",
+    x:"କିଶୋର ଚନ୍ଦ୍ରାନନ ଚମ୍ପୁ,\nକର ମୋର କରୁଣା।",
+    m:"ଭକ୍ତ ପ୍ରଭୁଙ୍କ ପାଖରେ ଦୟା ମାଗୁଛନ୍ତି। ତୁମ କରୁଣା ବିନା ଜୀବନ ଅନ୍ଧାର। ପ୍ରାର୍ଥନା ମନକୁ ହାଲୁକା କରେ।" },
+  { t:"ଇକିରି ମିକିରି", p:"ପାରମ୍ପରିକ ଶିଶୁ ଗୀତ",
+    x:"ଇକିରି ମିକିରି ଚାମ ଚିକିରି,\nଚାମ କାଟି ମଜୁମଦାର।\nଧାଇଁ ଆସିଲା ଦାମୋଦର,\nଦାମୋଦର ପାଦେ କଣ୍ଟା।\nକିଏ କାଢ଼ିବ କଣ୍ଟା?\nମୁଁ କାଢ଼ିବି କଣ୍ଟା।",
+    m:"ଏହା ପିଲାଦିନର ଖେଳ ଗୀତ। ଶୁଣିଲେ ଛୋଟବେଳ କଥା ମନେପଡ଼େ। ହସ ଓ ଖେଳ ବି ଜୀବନ ପାଇଁ ଦରକାର।" },
+  { t:"ରଜ ଗୀତ", p:"ପାରମ୍ପରିକ ଲୋକଗୀତ",
+    x:"ବନସ୍ତେ ଡାକିଲା ଗଜ,\nବରଷକୁ ଥରେ ଆସିଲା ରଜ।",
+    m:"ରଜ ପର୍ବ ଆସିଲେ ଘରେ ଆନନ୍ଦ ହୁଏ। ପିଠା, ଦୋଳି ଓ ନୂଆ ଲୁଗାର ମଜା ଅଲଗା। ପର୍ବ ପରିବାରକୁ ଏକାଠି କରେ।" },
+  { t:"ମା' ଲକ୍ଷ୍ମୀ", p:"ପାରମ୍ପରିକ ଭଜନ",
+    x:"ଏସ ମା' ଲକ୍ଷ୍ମୀ, ବସ ମା' ଲକ୍ଷ୍ମୀ,\nଆମ ଘରେ ବସ ମା'।\nଧନ ଧାନ୍ୟରେ ଭରିଦିଅ ଘର,\nଶାନ୍ତି ଦିଅ ମା'।",
+    m:"ମା' ଲକ୍ଷ୍ମୀଙ୍କୁ ଘରକୁ ଡକାଯାଉଛି। ଘରେ ଧନ, ଧାନ ଓ ଶାନ୍ତି ରହୁ। ମା'ଙ୍କ ଆଶୀର୍ବାଦ ହିଁ ସମ୍ପଦ।" },
+  { t:"ଜଗନ୍ନାଥ ସ୍ୱାମୀ", p:"ଆଦି ଶଙ୍କରାଚାର୍ଯ୍ୟ",
+    x:"କଦାଚିତ୍ କାଳିନ୍ଦୀ ତଟ ବିପିନ ସଙ୍ଗୀତକ ରବୋ,\nମୁଦାଭୀରୀ ନାରୀ ବଦନ କମଳାସ୍ୱାଦ ମଧୁପଃ।\nରମାଶମ୍ଭୁବ୍ରହ୍ମାମରପତି ଗଣେଶାର୍ଚ୍ଚିତ ପଦୋ,\nଜଗନ୍ନାଥଃ ସ୍ୱାମୀ ନୟନପଥଗାମୀ ଭବତୁ ମେ॥",
+    m:"ଶ୍ରୀଜଗନ୍ନାଥ ମୋ ଆଖି ଆଗରେ ରୁହନ୍ତୁ, ଏହା ହିଁ ପ୍ରାର୍ଥନା। ଦେବତାମାନେ ବି ତାଙ୍କ ଚରଣ ପୂଜା କରନ୍ତି। ତାଙ୍କ ଦର୍ଶନେ ମନ ଶାନ୍ତ ହୁଏ।" },
+  { t:"ନୀଳାଚଳ ନିବାସାୟ", p:"ପାରମ୍ପରିକ ଶ୍ଳୋକ",
+    x:"ନୀଳାଚଳ ନିବାସାୟ ନିତ୍ୟାୟ ପରମାତ୍ମନେ।\nବଳଭଦ୍ର ସୁଭଦ୍ରାଭ୍ୟାଂ ଜଗନ୍ନାଥାୟ ତେ ନମଃ॥",
+    m:"ନୀଳାଚଳରେ ଥିବା ଶ୍ରୀଜଗନ୍ନାଥଙ୍କୁ ପ୍ରଣାମ। ବଳଭଦ୍ର ଓ ସୁଭଦ୍ରାଙ୍କ ସହ ସେ ଆମକୁ ରକ୍ଷା କରନ୍ତୁ। ପ୍ରଣାମରେ ମନ ନମ୍ର ହୁଏ।" },
+  { t:"ଚନ୍ଦ୍ରଭାଗା", p:"ରାଧାନାଥ ରାୟ",
+    x:"ଚନ୍ଦ୍ରଭାଗା ନଦୀ କୂଳେ,\nଢେଉ ଆସେ ଢେଉ ଯାଏ।\nସମୁଦ୍ର କଥା ଶୁଣିଲେ,\nମନ ହୁଏ ଉଦାସ।",
+    m:"ନଦୀ ଓ ସମୁଦ୍ରର ଢେଉ ଦେଖି କବି ଭାବୁଛନ୍ତି। ଜୀବନ ବି ଢେଉ ପରି ଆସେ ଓ ଯାଏ। ପ୍ରକୃତି ଆମକୁ ଧୈର୍ଯ୍ୟ ଶିଖାଏ।" },
+  { t:"ଜନନୀ", p:"ମଧୁସୂଦନ ରାଓ",
+    x:"ଜନନୀ ମୋ ଜନନୀ,\nତୁମେ ମୋର ଜୀବନ ଦାୟିନୀ।\nତୁମ କୋଳେ ମୋର ଶାନ୍ତି,\nତୁମେ ମୋର ଆଶ୍ରୟ।",
+    m:"ମାଆଙ୍କ କୋଳ ହିଁ ପିଲାର ସବୁଠୁ ବଡ଼ ଶାନ୍ତି। ମାଆ ଜୀବନ ଦିଅନ୍ତି, ସ୍ନେହ ଦିଅନ୍ତି। ମାଆଙ୍କୁ ମନେପକାଇଲେ ମନ ଭରିଯାଏ।" },
+  { t:"ପ୍ରଣୟ ବଲ୍ଲରୀ", p:"ଗଙ୍ଗାଧର ମେହେର",
+    x:"ପ୍ରେମ ହିଁ ଜୀବନର ଆଲୁଅ,\nପ୍ରେମ ହିଁ ମନର ଶାନ୍ତି।\nଭଲପାଇବା ଥିଲେ ଦୁଃଖ ବି\nହାଲୁକା ଲାଗେ।",
+    m:"ଭଲପାଇବା ଥିଲେ ଜୀବନ ସୁନ୍ଦର ଲାଗେ। ଦୁଃଖ ସମୟରେ ସ୍ନେହ ହିଁ ବଳ। ପ୍ରେମ ମଣିଷକୁ ମଣିଷ କରେ।" },
+  { t:"ଆମ ଗାଁ", p:"ନନ୍ଦକିଶୋର ବଳ",
+    x:"ଆମ ଗାଁଟି ଛୋଟ ଗାଁ,\nଗଛ ଲତାରେ ଘେରା।\nପୋଖରୀ ପାଣି ଝଲମଲ,\nମନକୁ ଲାଗେ ଭଲ।",
+    m:"ନିଜ ଗାଁର କଥା ମନେପଡ଼ିଲେ ଆନନ୍ଦ ହୁଏ। ଗଛ, ପୋଖରୀ ଓ ମାଟି ଘର ସବୁ ନିଜର। ଗାଁ ହିଁ ଆମ ମୂଳ।" },
+  { t:"ଆଞ୍ଜଳି", p:"କୁନ୍ତଳା କୁମାରୀ ସାବତ",
+    x:"ଆଞ୍ଜଳି ଭରି ଫୁଲ ଦେବି,\nତୁମ ଚରଣ ତଳେ।\nମୋ ମନର ଭକ୍ତି ନିଅ,\nହେ ପ୍ରଭୁ ଦୟାମୟ।",
+    m:"କବି ପ୍ରଭୁଙ୍କୁ ଫୁଲ ଓ ଭକ୍ତି ଦେଉଛନ୍ତି। ବଡ଼ ଦାନ ନୁହେଁ, ମନର ଭାବ ହିଁ ବଡ଼। ଭକ୍ତିରେ ମନ ଶାନ୍ତ ହୁଏ।" },
+  { t:"ବୈଦେହୀଶ ବିଳାସ", p:"ଉପେନ୍ଦ୍ର ଭଞ୍ଜ",
+    x:"ରାମ କଥା ଶୁଣିଲେ,\nମନ ହୁଏ ଶାନ୍ତ।\nସୀତାଙ୍କ ଧୈର୍ଯ୍ୟ ଦେଖି,\nଆଖିରେ ଆସେ ଲୁହ।",
+    m:"ରାମାୟଣ କଥା ଶୁଣିଲେ ମନ ଶାନ୍ତ ହୁଏ। ସୀତାଙ୍କ ଧୈର୍ଯ୍ୟ ଆମକୁ ଶକ୍ତି ଦିଏ। ଭଲ କଥା ମନକୁ ଭଲ କରେ।" },
+  { t:"ରସକଲ୍ଲୋଳ", p:"ଦୀନକୃଷ୍ଣ ଦାସ",
+    x:"କୃଷ୍ଣ ଲୀଳା ଶୁଣିଲେ,\nହୃଦୟ ହୁଏ ଆନନ୍ଦ।\nକାନ୍ହୁଙ୍କ ବଂଶୀ ସ୍ୱରେ,\nମନ ହୁଏ ମୁଗ୍ଧ।",
+    m:"କାନ୍ହୁଙ୍କ ଲୀଳା ଶୁଣିଲେ ମନରେ ଆନନ୍ଦ ଆସେ। ବଂଶୀର ସ୍ୱର ଦୁଃଖ ଭୁଲାଇଦିଏ। ଭକ୍ତି ହିଁ ଶାନ୍ତିର ପଥ।" },
+  { t:"ଭାଗବତ", p:"ଜଗନ୍ନାଥ ଦାସ",
+    x:"କୃଷ୍ଣ କଥା ଅମୃତ ସମାନ,\nଶୁଣିଲେ ମିଳେ ଶାନ୍ତି।\nଭକ୍ତି ଥିଲେ ଜୀବନରେ,\nଦୁଃଖ ହୁଏ ହାଲୁକା।",
+    m:"ଭାଗବତ କଥା ଶୁଣିଲେ ମନ ଶାନ୍ତ ହୁଏ। କୃଷ୍ଣଙ୍କ ନାମ ଦୁଃଖକୁ ହାଲୁକା କରେ। ପ୍ରତିଦିନ ଟିକେ ଶୁଣିବା ଭଲ।" },
+  { t:"ମହାଭାରତ", p:"ସାରଳା ଦାସ",
+    x:"ଧର୍ମ ପଥେ ଚାଲିଲେ,\nଜୀବନ ହୁଏ ସାର୍ଥକ।\nସତ କଥା କହିଲେ,\nମନ ରହେ ନିର୍ଭୟ।",
+    m:"ସତ ଓ ଧର୍ମ ପଥେ ଚାଲିବା ହିଁ ଭଲ ଜୀବନ। ମନ ସଫା ଥିଲେ ଭୟ ରହେ ନାହିଁ। ଏହା ମହାଭାରତର ଶିକ୍ଷା।" },
+  { t:"ବିଦଗ୍ଧ ଚିନ୍ତାମଣି", p:"ଅଭିମନ୍ୟୁ ସାମନ୍ତ ସିଂହାର",
+    x:"କୃଷ୍ଣ ଭକ୍ତି ହିଁ ଜୀବନର ସାର,\nକୃଷ୍ଣ ନାମ ହିଁ ଆଶ୍ରୟ।\nତାଙ୍କୁ ସ୍ମରଣ କଲେ,\nମନ ହୁଏ ଶାନ୍ତ।",
+    m:"କୃଷ୍ଣଙ୍କୁ ମନେପକାଇଲେ ମନ ଶାନ୍ତ ହୁଏ। ଭକ୍ତି ଜୀବନକୁ ଅର୍ଥ ଦିଏ। ନାମ ଜପରେ ବଳ ମିଳେ।" },
+  { t:"ମୋ ଭାଷା", p:"ଫକୀର ମୋହନ ସେନାପତି",
+    x:"ମୋ ଭାଷା ମୋ ମାଆ ଭାଷା,\nମୋ ଭାଷା ମୋ ପ୍ରାଣ।\nଓଡ଼ିଆ କହିଲେ ମନରେ,\nଗର୍ବ ହୁଏ ବଡ଼।",
+    m:"ମାଆ ଭାଷା ଆମର ପ୍ରାଣ। ଓଡ଼ିଆରେ କଥା କହିଲେ ମନ ଖୁସି ହୁଏ। ନିଜ ଭାଷାକୁ ଭଲପାଇବା ଉଚିତ।" },
+  { t:"ବନ୍ଦୀର ଆତ୍ମକଥା", p:"ଗୋପବନ୍ଧୁ ଦାସ",
+    x:"ହେ ପ୍ରଭୁ, ମୋତେ ଦିଅ ଶକ୍ତି,\nଦେଶ ପାଇଁ କାମ କରିବି।\nମୋ ଜୀବନ ଦେଶ ପାଇଁ,\nଏହା ହିଁ ମୋ ପ୍ରାର୍ଥନା।",
+    m:"କବି ଦେଶ ସେବା ପାଇଁ ଶକ୍ତି ମାଗୁଛନ୍ତି। ନିଜ ସୁଖ ଅପେକ୍ଷା ଦେଶ ବଡ଼। ଏହା ତ୍ୟାଗର କଥା।" },
+  { t:"ଅଲେଖ ମହିମା", p:"ଭୀମ ଭୋଇ",
+    x:"ଅଲେଖ ପୁରୁଷ ତୁମେ,\nତୁମେ ହିଁ ସତ୍ୟ।\nତୁମ ନାମ ନେଲେ ମନରେ,\nଶାନ୍ତି ଆସେ ନିତ୍ୟ।",
+    m:"ଭଗବାନ ଅଲେଖ, ତାଙ୍କୁ ଦେଖାଯାଏ ନାହିଁ, କିନ୍ତୁ ସେ ସତ୍ୟ। ତାଙ୍କ ନାମରେ ମନ ଶାନ୍ତ ହୁଏ। ଭକ୍ତି ହିଁ ପଥ।" }
+];
+
+var MONTHS = ["ଜାନୁଆରୀ","ଫେବୃଆରୀ","ମାର୍ଚ୍ଚ","ଏପ୍ରିଲ","ମେ","ଜୁନ","ଜୁଲାଇ","ଅଗଷ୍ଟ","ସେପ୍ଟେମ୍ବର","ଅକ୍ଟୋବର","ନଭେମ୍ବର","ଡିସେମ୍ବର"];
+var DAYS = ["ରବିବାର","ସୋମବାର","ମଙ୍ଗଳବାର","ବୁଧବାର","ଗୁରୁବାର","ଶୁକ୍ରବାର","ଶନିବାର"];
+var DIGITS = ["୦","୧","୨","୩","୪","୫","୬","୭","୮","୯"];
+
+function odiaNum(n) {
+  var s = String(n), out = "", i;
+  for (i = 0; i < s.length; i++) {
+    var c = s.charAt(i);
+    out += (c >= "0" && c <= "9") ? DIGITS[Number(c)] : c;
+  }
+  return out;
+}
+
+var now = new Date();
+var todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+var dayIndex = Math.floor(todayUTC / 86400000);
+var offset = 0;
+var fontScale = 0;
+
+function render() {
+  var idx = ((dayIndex + offset) % POEMS.length + POEMS.length) % POEMS.length;
+  var poem = POEMS[idx];
+  var shown = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+
+  document.getElementById("dateLine").textContent =
+    DAYS[shown.getDay()] + ", " + odiaNum(shown.getDate()) + " " +
+    MONTHS[shown.getMonth()] + " " + odiaNum(shown.getFullYear());
+
+  var label = document.getElementById("dayLabel");
+  if (offset === 0) {
+    label.innerHTML = "<b>ଆଜିର କବିତା</b>";
+  } else if (offset === -1) {
+    label.innerHTML = "<b>ଗତକାଲିର କବିତା</b>";
+  } else if (offset === 1) {
+    label.innerHTML = "<b>ଆସନ୍ତାକାଲିର କବିତା</b>";
+  } else if (offset < 0) {
+    label.innerHTML = "<b>" + odiaNum(-offset) + " ଦିନ ଆଗର କବିତା</b>";
+  } else {
+    label.innerHTML = "<b>" + odiaNum(offset) + " ଦିନ ପରର କବିତା</b>";
+  }
+
+  document.getElementById("poemTitle").textContent = poem.t;
+  document.getElementById("poemPoet").textContent = "— " + poem.p;
+  document.getElementById("poemText").textContent = poem.x;
+  document.getElementById("poemMeaning").textContent = poem.m;
+  document.getElementById("poemCount").textContent =
+    "କବିତା " + odiaNum(idx + 1) + " / " + odiaNum(POEMS.length);
+  document.getElementById("todayBtn").style.display = offset === 0 ? "none" : "block";
+  window.scrollTo(0, 0);
+}
+
+function applyFont() {
+  var base = window.innerWidth <= 560 ? 30 : 36;
+  var size = base + fontScale * 3;
+  if (size < 24) size = 24;
+  if (size > 52) size = 52;
+  document.getElementById("poemText").style.fontSize = size + "px";
+  document.getElementById("poemMeaning").style.fontSize = (size - 8) + "px";
+}
+
+document.getElementById("prevBtn").onclick = function () { offset -= 1; render(); };
+document.getElementById("nextBtn").onclick = function () { offset += 1; render(); };
+document.getElementById("todayBtn").onclick = function () { offset = 0; render(); };
+document.getElementById("biggerBtn").onclick = function () {
+  if (fontScale < 4) fontScale += 1;
+  applyFont();
+};
+document.getElementById("smallerBtn").onclick = function () {
+  if (fontScale > -2) fontScale -= 1;
+  applyFont();
+};
+
+render();
+applyFont();
+</script>
+</body>
+</html>
